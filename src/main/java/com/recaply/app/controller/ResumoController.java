@@ -25,8 +25,8 @@ public class ResumoController {
     public ResumoResponse create(@Valid @RequestBody ResumoRequest request,@AuthenticationPrincipal User user){
         return service.create(request, user);
     }
-    @GetMapping("/")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @GetMapping()
+    //@ResponseStatus(HttpStatus.ACCEPTED)
     public List<ResumoResponse> findAll(@AuthenticationPrincipal User user){
         return service.listAll(user);
     }
