@@ -1,4 +1,4 @@
-package com.recaply.info.exception;
+package com.recaply.app.exception;
 
 
 public class BusinessException extends RuntimeException {

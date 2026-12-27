@@ -7,9 +7,9 @@ import com.recaply.app.dto.request.UserRegisterResponse;
 import com.recaply.app.entity.User;
 import com.recaply.app.mapper.UserMapper;
 import com.recaply.app.repository.UserRepository;
-import com.recaply.info.exception.BusinessException;
-import com.recaply.info.exception.NotFoundException;
-import com.recaply.info.exception.UnauthorizedException;
+import com.recaply.app.exception.BusinessException;
+import com.recaply.app.exception.NotFoundException;
+import com.recaply.app.exception.UnauthorizedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

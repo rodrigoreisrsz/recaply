@@ -1,4 +1,4 @@
-package com.recaply.info.exception;
+package com.recaply.app.exception;
 
 
 import java.util.List;

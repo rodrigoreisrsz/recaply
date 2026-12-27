@@ -20,7 +20,7 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(nullable = false, unique = true, length = 255)
+    @Column(nullable = false, unique = false, length = 255)
     private String name;
 
     @Column(nullable = false, unique = true, length = 255)

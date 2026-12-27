@@ -1,4 +1,4 @@
-package com.recaply.info.exception;
+package com.recaply.app.exception;
 
 public class UnauthorizedException extends RuntimeException {
     public UnauthorizedException(String message) {

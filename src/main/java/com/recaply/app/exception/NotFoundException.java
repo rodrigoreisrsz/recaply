@@ -1,4 +1,4 @@
-package com.recaply.info.exception;
+package com.recaply.app.exception;
 
 public class NotFoundException extends RuntimeException {
     public NotFoundException(String message) {
