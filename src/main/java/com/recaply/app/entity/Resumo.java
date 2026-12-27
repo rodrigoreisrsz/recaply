@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @Entity
@@ -18,12 +19,17 @@ public class Resumo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer resumoId;
-    @Column(nullable = false, unique = true, length = 100)
-    private String title;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(nullable = false, length = 100)
+    private String titulo;
     @Column(nullable = false, length = 600)
     private String conteudo;
-    private Date dataDeCriacao;
-    private Date intervalo;
+    private LocalDate dataDeCriacao;
+    private Integer intervaloEmDias;
     private Integer totalDeRevisoes;
 
 

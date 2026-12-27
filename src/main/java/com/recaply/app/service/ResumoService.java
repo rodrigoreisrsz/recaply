@@ -1,7 +1,14 @@
 package com.recaply.app.service;
 
-import org.springframework.stereotype.Service;
+import com.recaply.app.dto.resumo.ResumoRequest;
+import com.recaply.app.dto.resumo.ResumoResponse;
+import com.recaply.app.entity.User;
 
-@Service
-public class ResumoService {
+import java.util.List;
+
+
+public interface ResumoService {
+    ResumoResponse create(ResumoRequest request, User user);
+    List<ResumoResponse> listAll(User user);
+
 }
