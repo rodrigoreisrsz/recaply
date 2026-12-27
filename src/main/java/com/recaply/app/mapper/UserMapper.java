@@ -10,11 +10,12 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
     @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "role", ignore = true)
     User toEntity(UserRegisterRequest request);
 
     @Mapping(target = "user_id", source = "userId")
     UserRegisterResponse toRegisterResponse(User user);
-    @Mapping(target = "user_id", source = "userId")
-    UserLoginResponse toLoginResponse(User user);
+    @Mapping(target = "user_id", source = "user.userId")
+    UserLoginResponse toLoginResponse(User user, String token);
 
 }

@@ -10,22 +10,29 @@ import com.recaply.app.repository.UserRepository;
 import com.recaply.info.exception.BusinessException;
 import com.recaply.info.exception.NotFoundException;
 import com.recaply.info.exception.UnauthorizedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserServiceImpl implements UserService{
     private final UserRepository repository;
     private final UserMapper mapper;
+    private final PasswordEncoder encoder;
+    private final TokenService tokenService;
 
-    public UserServiceImpl(UserRepository repository, UserMapper mapper) {
+    public UserServiceImpl(UserRepository repository, UserMapper mapper, PasswordEncoder encoder, TokenService tokenService) {
         this.repository = repository;
         this.mapper = mapper;
+        this.encoder = encoder;
+        this.tokenService = tokenService;
     }
     @Override
     public UserRegisterResponse register (UserRegisterRequest request){
         ensureNameIsAvailable(request.name());
         ensureEmailIsAvailable(request.email());
-        User user = repository.save(mapper.toEntity(request));
+        User user = mapper.toEntity(request);
+        user.setPassword(encoder.encode(request.password()));
+        repository.save(user);
 
         return mapper.toRegisterResponse(user);
     }
@@ -34,11 +41,11 @@ public class UserServiceImpl implements UserService{
     public UserLoginResponse login (UserLoginRequest request){
         User user = repository.findByEmail(request.email())
                 .orElseThrow(() -> new UnauthorizedException("E-mail ou senha inválidos."));
-        if (!user.getPassword().equals(request.password())){
+        if (!encoder.matches(request.password(), user.getPassword())){
             throw new UnauthorizedException("E-mail ou senha inválidos.");
             
         }
-        return mapper.toLoginResponse(user);
+        return mapper.toLoginResponse(user, tokenService.generateToken(user));
             
     }
 

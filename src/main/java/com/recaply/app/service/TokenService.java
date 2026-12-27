@@ -1,7 +1,6 @@
 package com.recaply.app.service;
 
 import com.recaply.app.entity.User;
-import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,7 @@ import java.util.Date;
 public class TokenService {
     @Value("${api.security.token.secret}")
     private String secret;
-    @Value("{$api.security.token.expiration}")
+    @Value("${api.security.token.expiration}")
     private Long expiration;
     private SecretKey getSignInKey(){
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
@@ -31,18 +30,11 @@ public class TokenService {
                 .compact();
     }
     public String getSubject(String tokenJWT) {
-
-        try {
-            String subject = Jwts.parser()
-                    .verifyWith(getSignInKey())
-                    .build()
-                    .parseSignedClaims(tokenJWT)
-                    .getPayload().getSubject();
-            return subject;
-
-
-        } catch (RuntimeException e) {
-            throw new RuntimeException(e);
-        }
+        // Lança JwtException se o token estiver expirado ou adulterado; quem trata é o SecurityFilter
+        return Jwts.parser()
+                .verifyWith(getSignInKey())
+                .build()
+                .parseSignedClaims(tokenJWT)
+                .getPayload().getSubject();
     }
-    }
+}
