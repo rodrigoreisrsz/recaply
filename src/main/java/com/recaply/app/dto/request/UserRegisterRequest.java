@@ -15,6 +15,6 @@ public record UserRegisterRequest(
         String email,
 
         @NotBlank(message = "Senha é obrigatória.")
-        @Size(min = 6, max = 255, message = "Senha deve ter entre 6 a 255 caracteres.")
+        @Size(min = 6, max = 72, message = "Senha deve ter entre 6 a 72 caracteres.")
         String password
 ) {}

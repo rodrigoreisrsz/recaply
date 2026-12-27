@@ -10,12 +10,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/")
 public class UserController {
     private final UserService service;
     public UserController(UserService service) { this.service = service; }
 
-    @PostMapping("/")
+    @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserRegisterResponse register(@Valid @RequestBody UserRegisterRequest request){
         return service.register(request);

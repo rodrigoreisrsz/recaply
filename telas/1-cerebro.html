@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: cérebro</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0d0d0d}
+a{color:#6da9de}a:hover{color:#ffffff}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #6da9de;outline-offset:2px}
+.row:hover{background:#242424}
+.no{cursor:pointer}
+input::placeholder,textarea::placeholder{color:#a3a3a3}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #0d0d0d; color: #ffffff; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.43">
+<nav aria-label="Resumos" style="flex: 1 0 264px; max-width: 100%; box-sizing: border-box; background: #191919; padding: 20px 12px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<button aria-label="Novo resumo" style="width: 44px; height: 44px; margin: -8px; border: 0; border-radius: 8px; background: transparent; color: #ffffff; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"></path><path d="M18.400 3.600a2 2 0 0 1 2.800 2.800L13 14.600l-4 1 1-4z"></path></svg></button>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border: 1px solid #3a3a3a; border-radius: 6px; color: #bbbbbb">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input id="busca" aria-label="Buscar resumo" placeholder="Buscar resumo" value="{{busca}}" onChange="{{aoBuscar}}" style="flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; outline-offset: 6px">
+</label>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{pastas}}" as="p" hint-placeholder-count="6">
+<div>
+<button class="row" onClick="{{p.abrir}}" aria-expanded="{{p.aberta}}" style="width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #ffffff; display: flex; align-items: center; gap: 8px; text-align: left; font-weight: 500">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bbbbbb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.seta}}"></path></svg>
+<span style="flex: 1">{{p.nome}}</span><span style="color: #bbbbbb; font-size: 13px">{{p.total}}</span>
+</button>
+<sc-if value="{{p.aberta}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; padding-left: 22px">
+<sc-for list="{{p.itens}}" as="i" hint-placeholder-count="4">
+<button class="row" onClick="{{i.ver}}" style="min-height: 32px; padding: 5px 8px; border: 0; border-radius: 6px; background: {{i.fundo}}; color: #ffffff; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 14px">
+<span style="flex: none; width: 8px; height: 8px; border-radius: 9999px; background: {{i.cor}}"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{i.nome}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</nav>
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; position: relative">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 20px 24px 0">
+<h1 style="margin: 0 12px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.25px">Seu cérebro</h1>
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.usar}}" aria-pressed="{{f.ativo}}" style="height: 36px; padding: 0 14px; border-radius: 9999px; border: 1px solid {{f.borda}}; background: {{f.fundo}}; color: #ffffff; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500">
+<span style="width: 10px; height: 10px; border-radius: 9999px; background: {{f.cor}}"></span>{{f.nome}} <span style="color: #bbbbbb">{{f.n}}</span>
+</button>
+</sc-for>
+</div>
+<svg viewBox="{{vista}}" role="img" aria-label="Mapa dos resumos e das ligações entre eles" style="display: block; width: 100%; flex: 1; min-height: 420px; max-height: 860px">
+<g stroke-linecap="round">
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="10"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="{{l.cor}}" stroke-width="{{l.w}}" stroke-opacity="{{l.o}}"></line></sc-for>
+</g>
+<sc-for list="{{nos}}" as="n" hint-placeholder-count="10">
+<g class="no" onClick="{{n.ver}}" onMouseEnter="{{n.entrar}}" onMouseLeave="{{sair}}" opacity="{{n.o}}">
+<circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.alvo}}" fill="transparent"></circle>
+<circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.anel}}" fill="none" stroke="{{n.cor}}" stroke-width="1.5"></circle>
+<circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.r}}" fill="{{n.cor}}"></circle>
+</g>
+</sc-for>
+<sc-for list="{{rotulos}}" as="t" hint-placeholder-count="6"><text x="{{t.x}}" y="{{t.y}}" text-anchor="middle" font-size="{{t.s}}" font-weight="{{t.p}}" fill="#ffffff" stroke="#0d0d0d" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none">{{t.nome}}</text></sc-for>
+</svg>
+<div style="position: absolute; right: 24px; bottom: 24px; display: flex; gap: 8px">
+<button onClick="{{menos}}" aria-label="Afastar" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #242424; color: #ffffff; font-size: 20px; line-height: 1">−</button>
+<button onClick="{{mais}}" aria-label="Aproximar" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #242424; color: #ffffff; font-size: 20px; line-height: 1">+</button>
+</div>
+</main>
+<aside aria-label="Resumo selecionado" style="flex: 1 0 330px; max-width: 100%; box-sizing: border-box; border-left: 1px solid #2a2a2a; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="color: #bbbbbb; font-size: 14px">{{sel.tema}}</span>
+<h2 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.6px">{{sel.nome}}</h2>
+<span style="display: flex; align-items: center; gap: 8px; font-weight: 500"><span style="width: 10px; height: 10px; border-radius: 9999px; background: {{sel.cor}}"></span>{{sel.quando}}</span>
+</div>
+<sc-if value="{{sel.texto}}" hint-placeholder-val="{{true}}"><p style="margin: 0; color: #d6d6d6; font-size: 16px; line-height: 1.5">{{sel.texto}}</p></sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 6px"><sc-for list="{{sel.passos}}" as="p" hint-placeholder-count="5"><span style="flex: 1; height: 6px; border-radius: 9999px; background: {{p.cor}}"></span></sc-for></div>
+<span style="color: #bbbbbb; font-size: 14px">{{sel.progresso}}</span>
+</div>
+<sc-if value="{{sel.pode}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="nota" style="font-size: 14px; font-weight: 500">Anotação da revisão</label>
+<textarea id="nota" rows="3" placeholder="O que você lembrou, o que escapou" value="{{nota}}" onChange="{{anotar}}" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #3a3a3a; border-radius: 8px; background: transparent; color: #ffffff; resize: vertical"></textarea>
+<button onClick="{{revisar}}" style="height: 44px; border: 0; border-radius: 9999px; background: #ffffff; color: #000000; font-size: 16px; font-weight: 500">Registrar revisão</button>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 600">{{sel.nlig}}</h3>
+<sc-for list="{{sel.ligados}}" as="i" hint-placeholder-count="4">
+<button class="row" onClick="{{i.ver}}" style="min-height: 34px; margin: 0 -8px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #ffffff; display: flex; align-items: center; gap: 10px; text-align: left"><span style="flex: none; width: 8px; height: 8px; border-radius: 9999px; background: {{i.cor}}"></span>{{i.nome}}</button>
+</sc-for>
+<sc-if value="{{sel.resto}}" hint-placeholder-val="{{true}}"><span style="color: #bbbbbb; font-size: 14px">{{sel.resto}}</span></sc-if>
+</div>
+</aside>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Dados de exemplo: [título, tema, intervalo em dias, total de revisões, feitas, última revisão em dias a partir de hoje, x, y]
+const TEMAS = ["Banco de dados","Java e Spring","Redes","Algoritmos","Infra","Arquitetura"];
+const R = [
+["Índices B-tree no PostgreSQL",0,7,5,2,-9,465,449],
+["Transações e níveis de isolamento",0,15,4,2,-15,512,517],
+["Normalização até a 3FN",0,10,4,3,-5,617,419],
+["Joins na prática",0,10,4,1,-1,509,397],
+["Chaves primárias e estrangeiras",0,7,5,1,0,533,456],
+["EXPLAIN ANALYZE",0,10,5,1,-2,548,349],
+["Views materializadas",0,5,5,0,-1,593,477],
+["Locks e deadlocks",0,5,5,1,-3,578,572],
+["ACID",0,15,6,6,-12,624,533],
+["Particionamento",0,14,6,2,-3,483,326],
+["Replicação",0,15,6,6,-40,362,388],
+["Funções de janela",0,15,5,2,-11,694,541],
+["Redis como cache",0,15,4,2,-3,392,323],
+["Migrations",0,15,3,3,-28,396,455],
+["Injeção de dependência no Spring",1,7,5,3,-7,399,602],
+["JPA e o problema N+1",1,5,4,1,-2,393,688],
+["JWT: como a autenticação funciona",1,7,4,0,-5,338,657],
+["Streams e lambdas",1,5,6,4,-2,280,699],
+["Generics",1,14,5,5,-27,365,760],
+["Coleções em Java",1,10,6,6,-12,510,588],
+["Bean Validation",1,7,6,5,-2,370,522],
+["Tratamento de exceções",1,5,6,1,-3,309,601],
+["Optional sem medo",1,10,3,3,-7,546,661],
+["Records",1,15,4,3,-6,462,680],
+["Ciclo de vida dos beans",1,14,4,4,-16,651,643],
+["Threads virtuais",1,10,4,2,-1,480,756],
+["Testes com JUnit",1,10,5,5,-36,448,540],
+["DTO e mapper",1,10,4,4,-26,457,615],
+["TCP: handshake e controle de fluxo",2,10,4,1,-11,166,573],
+["HTTP: métodos e códigos de status",2,14,3,2,-10,295,522],
+["DNS passo a passo",2,10,3,3,-19,110,510],
+["Modelo OSI",2,7,4,2,-3,40,478],
+["TLS e certificados",2,10,5,5,-37,285,385],
+["CORS",2,14,4,0,-10,132,658],
+["WebSocket",2,7,3,1,-5,330,455],
+["UDP",2,5,5,4,-1,211,439],
+["Endereçamento IP",2,15,6,6,-29,74,584],
+["NAT",2,10,4,4,-42,150,462],
+["HTTP/2 e HTTP/3",2,10,4,3,0,239,572],
+["Cookies e sessão",2,15,6,6,-14,198,504],
+["Proxy reverso",2,5,5,1,-1,196,372],
+["Balanceamento de carga",2,5,5,4,-2,206,659],
+["Complexidade Big O",3,3,6,4,-3,185,303],
+["Hash e colisões",3,5,5,1,-4,222,253],
+["Busca binária",3,7,5,5,-27,320,325],
+["Árvores binárias",3,5,6,6,-19,256,311],
+["Pilhas e filas",3,15,6,6,-6,137,173],
+["Recursão",3,10,5,2,-2,265,464],
+["Merge sort",3,5,3,1,-3,140,246],
+["Quick sort",3,15,4,1,-4,296,240],
+["Grafos: BFS e DFS",3,5,5,3,0,76,233],
+["Dijkstra",3,5,6,0,-2,122,400],
+["Programação dinâmica",3,15,3,2,-11,193,158],
+["Dois ponteiros",3,10,6,4,-5,51,362],
+["Heap",3,15,5,2,-7,260,184],
+["Listas ligadas",3,7,6,6,-24,101,320],
+["Docker: imagens e camadas",4,7,4,2,-6,479,198],
+["Docker Compose",4,7,4,0,0,430,58],
+["Linux: permissões",4,15,4,2,-10,457,131],
+["Git: rebase e merge",4,7,6,6,-16,374,248],
+["CI/CD",4,5,6,2,-2,439,277],
+["Variáveis de ambiente",4,7,3,3,-27,270,104],
+["Kubernetes: pods",4,7,4,3,-3,420,194],
+["Logs e métricas",4,15,6,6,-12,356,66],
+["Bash básico",4,5,3,2,-2,346,182],
+["Nginx",4,5,6,6,-36,375,127],
+["Deploy blue-green",4,15,4,4,-42,520,40],
+["Volumes",4,7,6,6,-24,570,105],
+["SOLID",5,15,5,5,-38,615,339],
+["REST: maturidade",5,14,5,1,-4,730,299],
+["Camadas e responsabilidades",5,7,6,0,-5,529,270],
+["Repository pattern",5,10,3,3,-35,690,243],
+["Event sourcing",5,14,6,5,-3,760,447],
+["Filas e mensageria",5,5,5,3,0,609,264],
+["Monolito modular",5,7,4,2,-5,607,199],
+["Idempotência",5,10,4,4,-21,682,160],
+["Cache: estratégias",5,10,6,2,-6,434,382],
+["Teorema CAP",5,14,5,0,-6,689,447],
+["Clean architecture",5,14,6,4,-12,695,372],
+["Rate limiting",5,7,5,4,-1,550,183]
+];
+const L = [[0,74],[0,1],[0,2],[2,56],[0,3],[3,6],[3,60],[2,4],[4,5],[0,5],[1,5],[2,5],[5,62],[0,6],[1,6],[6,11],[6,60],[0,7],[2,7],[4,7],[0,8],[1,8],[0,9],[0,10],[10,49],[2,11],[11,26],[0,12],[12,63],[3,13],[13,53],[14,25],[14,47],[14,15],[15,23],[14,16],[14,17],[15,17],[14,18],[16,18],[18,25],[14,19],[15,19],[14,20],[20,21],[14,21],[15,21],[21,23],[21,47],[14,22],[22,26],[14,23],[22,23],[15,25],[23,25],[14,26],[16,26],[15,27],[16,27],[28,39],[28,37],[29,60],[28,30],[30,35],[30,50],[28,31],[32,35],[28,33],[30,33],[33,47],[34,38],[28,35],[35,38],[4,35],[28,36],[30,36],[36,37],[29,37],[29,38],[29,39],[36,39],[30,40],[40,58],[28,41],[30,41],[0,43],[5,44],[42,45],[45,48],[38,45],[42,46],[45,46],[44,47],[17,47],[42,48],[39,48],[42,49],[44,49],[42,50],[43,50],[50,52],[42,51],[47,51],[42,52],[39,52],[42,53],[50,53],[44,54],[42,54],[42,55],[43,55],[50,55],[34,56],[56,57],[56,58],[58,64],[56,59],[58,59],[56,60],[58,60],[14,61],[57,62],[56,63],[63,73],[56,64],[60,64],[58,65],[61,65],[65,74],[57,66],[58,66],[56,67],[58,67],[68,69],[68,70],[68,71],[19,72],[68,73],[69,73],[73,78],[68,74],[58,74],[69,75],[68,77],[69,77],[24,77],[68,78],[69,78],[68,79],[70,79],[0,45],[0,42],[0,44],[0,15],[28,29],[1,7],[14,68],[16,29],[16,39],[19,43],[42,44],[3,15]];
+const TEXTO = {
+  'Índices B-tree no PostgreSQL': 'Árvore balanceada que guarda as chaves em ordem. Serve para igualdade e intervalo, e custa um pouco mais a cada escrita.',
+  'TCP: handshake e controle de fluxo': 'SYN, SYN-ACK, ACK. Depois da conexão, a janela diz quanto o outro lado ainda consegue receber.',
+  'Injeção de dependência no Spring': 'O contêiner cria os beans e entrega as dependências pelo construtor. A classe não dá new no que usa.',
+  'Transações e níveis de isolamento': 'Cada nível decide quais efeitos de outras transações você enxerga. No PostgreSQL, o padrão é Read Committed.',
+  'Complexidade Big O': 'Descreve como o custo cresce com a entrada. Constantes somem, o termo dominante fica.'
+};
+const HOJE = new Date(2026, 11, 27);
+const data = (d) => { const t = new Date(HOJE); t.setDate(t.getDate() + d); return t.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+const COR = { late: '#ff6b61', today: '#ffb110', on: '#4a9df0', ok: '#8f8f8f' };
+const GRAU = R.map((_, i) => L.filter((l) => l.includes(i)).length);
+class Component extends DCLogic {
+  state = { sel: 0, sobre: null, filtro: null, busca: '', abertas: { 0: true }, zoom: 1, nota: '', extra: {} };
+  item(i) {
+    const [nome, tema, int, tot, f0, u0] = R[i], x = this.state.extra[i];
+    const feitas = f0 + (x ? 1 : 0), ultima = x ? 0 : u0, prox = ultima + int;
+    const est = feitas >= tot ? 'ok' : prox < 0 ? 'late' : prox === 0 ? 'today' : 'on';
+    return { i, nome, tema, int, tot, feitas, prox, est, cor: COR[est], ver: () => this.setState({ sel: i, nota: '' }) };
+  }
+  renderVals() {
+    const s = this.state, todos = R.map((_, i) => this.item(i));
+    const q = s.busca.trim().toLowerCase();
+    const passa = (o) => (!s.filtro || o.est === s.filtro) && (!q || o.nome.toLowerCase().includes(q));
+    const foco = s.sobre ?? s.sel, viz = new Set([foco]);
+    L.forEach(([a, b]) => { if (a === foco) viz.add(b); if (b === foco) viz.add(a); });
+    const filtrando = !!(s.filtro || q);
+    const linhas = L.map(([a, b]) => {
+      const on = a === foco || b === foco, vis = !filtrando || (passa(todos[a]) && passa(todos[b]));
+      return { x1: R[a][6], y1: R[a][7], x2: R[b][6], y2: R[b][7], cor: on ? '#ffffff' : '#9a9a9a', w: on ? 1.4 : 0.8, o: !vis ? 0.06 : on ? 0.85 : 0.32 };
+    });
+    const raio = (i) => 4 + Math.min(GRAU[i], 14) * 0.75;
+    const nos = todos.map((o) => ({ ...o, x: R[o.i][6], y: R[o.i][7], r: raio(o.i), alvo: raio(o.i) + 7, anel: o.i === s.sel ? raio(o.i) + 6 : o.est === 'late' ? raio(o.i) + 4 : 0, o: filtrando && !passa(o) ? 0.15 : 1, entrar: () => this.setState({ sobre: o.i }) }));
+    const marcados = filtrando ? todos.filter(passa).slice(0, 14).map((o) => o.i) : [...new Set([foco, ...todos.filter((o) => o.est === 'late' || o.est === 'today').map((o) => o.i), 28, 56, 68, 42])];
+    const z = 800 / s.zoom, c = s.zoom === 1 ? [400, 400] : [R[s.sel][6], R[s.sel][7]];
+    const a = todos[s.sel], faltam = a.tot - a.feitas;
+    const quando = a.est === 'ok' ? 'Sequência concluída' : a.prox < -1 ? 'Atrasada há ' + -a.prox + ' dias' : a.prox === -1 ? 'Atrasada há 1 dia' : a.prox === 0 ? 'Revisar hoje' : 'Próxima revisão em ' + data(a.prox);
+    const lig = L.filter((l) => l.includes(s.sel)).map(([x, y]) => todos[x === s.sel ? y : x]).sort((x, y) => (x.est === 'ok') - (y.est === 'ok') || x.prox - y.prox);
+    return {
+      busca: s.busca, nota: s.nota, linhas, nos,
+      aoBuscar: (e) => this.setState({ busca: e.target.value }),
+      anotar: (e) => this.setState({ nota: e.target.value }),
+      sair: () => this.setState({ sobre: null }),
+      mais: () => this.setState({ zoom: Math.min(3, s.zoom + 0.5) }),
+      menos: () => this.setState({ zoom: Math.max(1, s.zoom - 0.5) }),
+      vista: [c[0] - z / 2, c[1] - z / 2, z, z].join(' '),
+      revisar: () => this.setState({ extra: { ...s.extra, [s.sel]: true }, nota: '' }),
+      rotulos: marcados.map((i) => ({ nome: R[i][0], x: R[i][6], y: R[i][7] + raio(i) + 17, s: i === foco ? 15 : 13, p: i === foco ? 700 : 500 })),
+      filtros: [['late', 'Atrasadas'], ['today', 'Hoje'], ['on', 'Em sequência'], ['ok', 'Concluídas']].map(([k, nome]) => ({ nome, cor: COR[k], n: todos.filter((o) => o.est === k).length, ativo: s.filtro === k, fundo: s.filtro === k ? '#2a2a2a' : 'transparent', borda: s.filtro === k ? '#ffffff' : '#3a3a3a', usar: () => this.setState({ filtro: s.filtro === k ? null : k }) })),
+      pastas: TEMAS.map((nome, t) => {
+        const itens = todos.filter((o) => o.tema === t && (!q || passa(o))), aberta = q ? itens.length > 0 : !!s.abertas[t];
+        return { nome, aberta, total: itens.length, seta: aberta ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6', itens: itens.map((o) => ({ ...o, fundo: o.i === s.sel ? '#2a2a2a' : 'transparent' })), abrir: () => this.setState({ abertas: { ...s.abertas, [t]: !s.abertas[t] } }) };
+      }),
+      sel: { ...a, tema: TEMAS[a.tema], quando, texto: TEXTO[a.nome] || '', pode: a.est !== 'ok' && !s.extra[s.sel], passos: Array.from({ length: a.tot }, (_, k) => ({ cor: k < a.feitas ? '#ffffff' : '#3a3a3a' })), progresso: a.feitas + ' de ' + a.tot + ' revisões, a cada ' + a.int + ' dias' + (faltam ? '' : '. Nenhuma pendente'), nlig: 'Ligado a ' + lig.length + (lig.length === 1 ? ' resumo' : ' resumos'), ligados: lig.slice(0, 7), resto: lig.length > 7 ? 'e mais ' + (lig.length - 7) + ' no mapa' : '' }
+    };
+  }
+}
+</script>
+</body>
+</html>

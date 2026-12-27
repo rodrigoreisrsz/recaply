@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: entrar, mapa</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #0075de;outline-offset:2px}
+.pri:hover{background:#404040}.ver:hover{background:#f2f1ef}
+.luz{transition:opacity .5s ease-out}
+@media (prefers-reduced-motion: reduce){.luz{transition:none}}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #ffffff; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.43">
+<main style="flex: 1 1 440px; min-width: 0; box-sizing: border-box; padding: 28px clamp(20px, 4vw, 56px) 40px; display: flex; flex-direction: column; gap: 40px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; width: 100%; max-width: 400px; margin: 0 auto">
+<div role="group" aria-label="Entrar ou criar conta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 9999px; background: #f2f1ef">
+<button type="button" onClick="{{irLogin}}" aria-pressed="{{login}}" style="height: 44px; border: 0; border-radius: 9999px; background: {{fundoLogin}}; color: #0d0d0d; font-weight: 500">Entrar</button>
+<button type="button" onClick="{{irCadastro}}" aria-pressed="{{cadastro}}" style="height: 44px; border: 0; border-radius: 9999px; background: {{fundoCadastro}}; color: #0d0d0d; font-weight: 500">Criar conta</button>
+</div>
+<h1 style="margin: 0; font-size: clamp(34px, 3.200vw, 44px); line-height: 1.05; font-weight: 700; letter-spacing: -1.4px; text-wrap: balance">{{titulo}}</h1>
+<form onSubmit="{{enviar}}" style="display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{cadastro}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nome" style="font-weight: 500">Nome</label>
+<input id="nome" name="name" type="text" autocomplete="name" value="{{nome}}" onChange="{{mNome}}" aria-invalid="{{xNome}}" aria-describedby="erro-nome" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 14px 6px 14px; border: 1px solid {{cNome}}; border-radius: 8px; background: #ffffff; color: #0d0d0d">
+<span id="erro-nome" style="font-size: 14px; color: #b91c1c">{{eNome}}</span>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="email" style="font-weight: 500">E-mail</label>
+<input id="email" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" value="{{email}}" onChange="{{mEmail}}" aria-invalid="{{xEmail}}" aria-describedby="erro-email" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 14px 6px 14px; border: 1px solid {{cEmail}}; border-radius: 8px; background: #ffffff; color: #0d0d0d">
+<span id="erro-email" style="font-size: 14px; color: #b91c1c">{{eEmail}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="senha" style="font-weight: 500">Senha</label>
+<div style="position: relative"><input id="senha" name="password" type="{{tipoSenha}}" autocomplete="{{autoSenha}}" value="{{senha}}" onChange="{{mSenha}}" aria-invalid="{{xSenha}}" aria-describedby="erro-senha" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 96px 6px 14px; border: 1px solid {{cSenha}}; border-radius: 8px; background: #ffffff; color: #0d0d0d"><button type="button" class="ver" onClick="{{alternarSenha}}" aria-label="{{rotuloSenha}}" style="position: absolute; right: 2px; top: 2px; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #615d59; font-size: 15px; font-weight: 500">{{verSenha}}</button></div>
+<span id="erro-senha" style="font-size: 14px; color: {{tSenha}}">{{eSenha}}</span>
+</div>
+<button type="submit" class="pri" disabled="{{enviando}}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">{{acao}}</button>
+</form>
+</div>
+</main>
+<div style="flex: 1.3 1 480px; min-width: 0; min-height: 420px; position: relative; overflow: hidden; background: #0d0d0d">
+<svg viewBox="70 70 660 660" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="10"><line class="luz" x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" stroke="#ffffff" stroke-width="0.9" style="opacity: {{l.o}}; transition-delay: {{l.t}}"></line></sc-for>
+<sc-for list="{{nos}}" as="n" hint-placeholder-count="10"><g><circle cx="{{n.x}}" cy="{{n.y}}" r="{{n.r}}" fill="#2e2e2e"></circle><circle class="luz" cx="{{n.x}}" cy="{{n.y}}" r="{{n.r}}" fill="{{n.cor}}" style="opacity: {{n.o}}; transition-delay: {{n.t}}"></circle></g></sc-for>
+</svg>
+</div>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Desenho do mapa: posições e ligações de exemplo
+const TEMAS = ["Banco de dados","Java e Spring","Redes","Algoritmos","Infra","Arquitetura"];
+const R = [
+["Índices B-tree no PostgreSQL",0,7,5,2,-9,465,449],
+["Transações e níveis de isolamento",0,15,4,2,-15,512,517],
+["Normalização até a 3FN",0,10,4,3,-5,617,419],
+["Joins na prática",0,10,4,1,-1,509,397],
+["Chaves primárias e estrangeiras",0,7,5,1,0,533,456],
+["EXPLAIN ANALYZE",0,10,5,1,-2,548,349],
+["Views materializadas",0,5,5,0,-1,593,477],
+["Locks e deadlocks",0,5,5,1,-3,578,572],
+["ACID",0,15,6,6,-12,624,533],
+["Particionamento",0,14,6,2,-3,483,326],
+["Replicação",0,15,6,6,-40,362,388],
+["Funções de janela",0,15,5,2,-11,694,541],
+["Redis como cache",0,15,4,2,-3,392,323],
+["Migrations",0,15,3,3,-28,396,455],
+["Injeção de dependência no Spring",1,7,5,3,-7,399,602],
+["JPA e o problema N+1",1,5,4,1,-2,393,688],
+["JWT: como a autenticação funciona",1,7,4,0,-5,338,657],
+["Streams e lambdas",1,5,6,4,-2,280,699],
+["Generics",1,14,5,5,-27,365,760],
+["Coleções em Java",1,10,6,6,-12,510,588],
+["Bean Validation",1,7,6,5,-2,370,522],
+["Tratamento de exceções",1,5,6,1,-3,309,601],
+["Optional sem medo",1,10,3,3,-7,546,661],
+["Records",1,15,4,3,-6,462,680],
+["Ciclo de vida dos beans",1,14,4,4,-16,651,643],
+["Threads virtuais",1,10,4,2,-1,480,756],
+["Testes com JUnit",1,10,5,5,-36,448,540],
+["DTO e mapper",1,10,4,4,-26,457,615],
+["TCP: handshake e controle de fluxo",2,10,4,1,-11,166,573],
+["HTTP: métodos e códigos de status",2,14,3,2,-10,295,522],
+["DNS passo a passo",2,10,3,3,-19,110,510],
+["Modelo OSI",2,7,4,2,-3,40,478],
+["TLS e certificados",2,10,5,5,-37,285,385],
+["CORS",2,14,4,0,-10,132,658],
+["WebSocket",2,7,3,1,-5,330,455],
+["UDP",2,5,5,4,-1,211,439],
+["Endereçamento IP",2,15,6,6,-29,74,584],
+["NAT",2,10,4,4,-42,150,462],
+["HTTP/2 e HTTP/3",2,10,4,3,0,239,572],
+["Cookies e sessão",2,15,6,6,-14,198,504],
+["Proxy reverso",2,5,5,1,-1,196,372],
+["Balanceamento de carga",2,5,5,4,-2,206,659],
+["Complexidade Big O",3,3,6,4,-3,185,303],
+["Hash e colisões",3,5,5,1,-4,222,253],
+["Busca binária",3,7,5,5,-27,320,325],
+["Árvores binárias",3,5,6,6,-19,256,311],
+["Pilhas e filas",3,15,6,6,-6,137,173],
+["Recursão",3,10,5,2,-2,265,464],
+["Merge sort",3,5,3,1,-3,140,246],
+["Quick sort",3,15,4,1,-4,296,240],
+["Grafos: BFS e DFS",3,5,5,3,0,76,233],
+["Dijkstra",3,5,6,0,-2,122,400],
+["Programação dinâmica",3,15,3,2,-11,193,158],
+["Dois ponteiros",3,10,6,4,-5,51,362],
+["Heap",3,15,5,2,-7,260,184],
+["Listas ligadas",3,7,6,6,-24,101,320],
+["Docker: imagens e camadas",4,7,4,2,-6,479,198],
+["Docker Compose",4,7,4,0,0,430,58],
+["Linux: permissões",4,15,4,2,-10,457,131],
+["Git: rebase e merge",4,7,6,6,-16,374,248],
+["CI/CD",4,5,6,2,-2,439,277],
+["Variáveis de ambiente",4,7,3,3,-27,270,104],
+["Kubernetes: pods",4,7,4,3,-3,420,194],
+["Logs e métricas",4,15,6,6,-12,356,66],
+["Bash básico",4,5,3,2,-2,346,182],
+["Nginx",4,5,6,6,-36,375,127],
+["Deploy blue-green",4,15,4,4,-42,520,40],
+["Volumes",4,7,6,6,-24,570,105],
+["SOLID",5,15,5,5,-38,615,339],
+["REST: maturidade",5,14,5,1,-4,730,299],
+["Camadas e responsabilidades",5,7,6,0,-5,529,270],
+["Repository pattern",5,10,3,3,-35,690,243],
+["Event sourcing",5,14,6,5,-3,760,447],
+["Filas e mensageria",5,5,5,3,0,609,264],
+["Monolito modular",5,7,4,2,-5,607,199],
+["Idempotência",5,10,4,4,-21,682,160],
+["Cache: estratégias",5,10,6,2,-6,434,382],
+["Teorema CAP",5,14,5,0,-6,689,447],
+["Clean architecture",5,14,6,4,-12,695,372],
+["Rate limiting",5,7,5,4,-1,550,183]
+];
+const L = [[0,74],[0,1],[0,2],[2,56],[0,3],[3,6],[3,60],[2,4],[4,5],[0,5],[1,5],[2,5],[5,62],[0,6],[1,6],[6,11],[6,60],[0,7],[2,7],[4,7],[0,8],[1,8],[0,9],[0,10],[10,49],[2,11],[11,26],[0,12],[12,63],[3,13],[13,53],[14,25],[14,47],[14,15],[15,23],[14,16],[14,17],[15,17],[14,18],[16,18],[18,25],[14,19],[15,19],[14,20],[20,21],[14,21],[15,21],[21,23],[21,47],[14,22],[22,26],[14,23],[22,23],[15,25],[23,25],[14,26],[16,26],[15,27],[16,27],[28,39],[28,37],[29,60],[28,30],[30,35],[30,50],[28,31],[32,35],[28,33],[30,33],[33,47],[34,38],[28,35],[35,38],[4,35],[28,36],[30,36],[36,37],[29,37],[29,38],[29,39],[36,39],[30,40],[40,58],[28,41],[30,41],[0,43],[5,44],[42,45],[45,48],[38,45],[42,46],[45,46],[44,47],[17,47],[42,48],[39,48],[42,49],[44,49],[42,50],[43,50],[50,52],[42,51],[47,51],[42,52],[39,52],[42,53],[50,53],[44,54],[42,54],[42,55],[43,55],[50,55],[34,56],[56,57],[56,58],[58,64],[56,59],[58,59],[56,60],[58,60],[14,61],[57,62],[56,63],[63,73],[56,64],[60,64],[58,65],[61,65],[65,74],[57,66],[58,66],[56,67],[58,67],[68,69],[68,70],[68,71],[19,72],[68,73],[69,73],[73,78],[68,74],[58,74],[69,75],[68,77],[69,77],[24,77],[68,78],[69,78],[68,79],[70,79],[0,45],[0,42],[0,44],[0,15],[28,29],[1,7],[14,68],[16,29],[16,39],[19,43],[42,44],[3,15]];
+const COR = { late: '#ff6b61', today: '#ffb110', on: '#4a9df0', ok: '#b5b5b5' };
+const PONTOS = R.map((r, i) => {
+  const prox = r[5] + r[2], est = r[4] >= r[3] ? 'ok' : prox < 0 ? 'late' : prox === 0 ? 'today' : 'on';
+  return { x: r[6], y: r[7], cor: COR[est], r: 4 + Math.min(L.filter((l) => l.includes(i)).length, 14) * 0.8 };
+});
+// Distância até o ponto central: no cadastro, o mapa acende de dentro para fora a cada campo válido
+const DIST = (() => {
+  const d = R.map(() => 9); d[0] = 0;
+  for (let k = 0; k < 8; k++) L.forEach(([a, b]) => { d[a] = Math.min(d[a], d[b] + 1); d[b] = Math.min(d[b], d[a] + 1); });
+  return d;
+})();
+// Mesmas regras e mensagens de UserRegisterRequest e UserLoginRequest
+const REGRA = {
+  nome: (v) => !v.trim() ? 'Nome é obrigatório.' : v.trim().length < 3 || v.trim().length > 100 ? 'Nome deve ter entre 3 a 100 caracteres.' : '',
+  email: (v) => !v.trim() ? 'E-mail é obrigatório.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'Informe um e-mail válido com @ e domínio (ex: nome@exemplo.com).' : '',
+  senha: (v) => !v.trim() ? 'Senha é obrigatória.' : v.length < 6 || v.length > 255 ? 'Senha deve ter entre 6 a 255 caracteres.' : ''
+};
+const INICIO = { modo: 'login', nome: '', email: '', senha: '', erros: {}, ver: false, enviando: false };
+const focar = (id) => { const el = document.getElementById(id); if (el) el.focus(); };
+function formulario(tela, neutra) {
+  const s = tela.state, set = (o, f) => tela.setState(o, f), cad = s.modo === 'cadastro';
+  const campos = cad ? ['nome', 'email', 'senha'] : ['email', 'senha'];
+  const mudar = (c) => (e) => set({ [c]: e.target.value, erros: { ...s.erros, [c]: '' } });
+  const trocar = (modo) => () => { if (modo !== s.modo && !s.enviando) set({ ...INICIO, modo, email: s.email }); };
+  const borda = (c) => s.erros[c] ? '#dc2626' : neutra;
+  const concluir = () => { set({ enviando: true, erros: {} }); tela.espera = setTimeout(() => tela.setState({ enviando: false }), 1400); };
+  return {
+    login: !cad, cadastro: cad, campos, concluir, irLogin: trocar('login'), irCadastro: trocar('cadastro'), alternar: trocar(cad ? 'login' : 'cadastro'),
+    fundoLogin: cad ? 'transparent' : '#ffffff', fundoCadastro: cad ? '#ffffff' : 'transparent',
+    convite: cad ? 'Já tem conta?' : 'Ainda não tem conta?', outra: cad ? 'Entrar' : 'Criar conta',
+    nome: s.nome, email: s.email, senha: s.senha, enviando: s.enviando, mNome: mudar('nome'), mEmail: mudar('email'), mSenha: mudar('senha'),
+    eNome: s.erros.nome || '', eEmail: s.erros.email || '', eSenha: s.erros.senha || (cad ? 'Use pelo menos 6 caracteres.' : ''), tSenha: s.erros.senha ? '#b91c1c' : '#615d59',
+    xNome: !!s.erros.nome, xEmail: !!s.erros.email, xSenha: !!s.erros.senha, cNome: borda('nome'), cEmail: borda('email'), cSenha: borda('senha'),
+    tipoSenha: s.ver ? 'text' : 'password', autoSenha: cad ? 'new-password' : 'current-password',
+    verSenha: s.ver ? 'Ocultar' : 'Mostrar', rotuloSenha: s.ver ? 'Ocultar senha' : 'Mostrar senha', alternarSenha: () => set({ ver: !s.ver }),
+    acao: s.enviando ? (cad ? 'Criando conta…' : 'Entrando…') : cad ? 'Criar conta' : 'Entrar',
+    enviar: (e) => {
+      e.preventDefault();
+      if (s.enviando) return;
+      const erros = {}; campos.forEach((c) => { const m = REGRA[c](s[c]); if (m) erros[c] = m; });
+      const ruim = campos.find((c) => erros[c]);
+      if (ruim) set({ erros }, () => focar(ruim)); else concluir();
+    }
+  };
+}
+class Component extends DCLogic {
+  state = { ...INICIO };
+  componentWillUnmount() { clearTimeout(this.espera); }
+  renderVals() {
+    const f = formulario(this, '#cfcac5'), s = this.state;
+    const ok = f.campos.filter((c) => !REGRA[c](s[c])).length, alcance = f.login || ok === 3 ? 99 : ok - 1;
+    const acende = (d) => d <= alcance, atraso = (d) => Math.min(d, 6) * 70 + 'ms';
+    return { ...f, titulo: f.cadastro ? 'Comece seu segundo cérebro' : 'Continue de onde parou',
+      linhas: L.map(([a, b]) => { const d = Math.max(DIST[a], DIST[b]); return { x1: R[a][6], y1: R[a][7], x2: R[b][6], y2: R[b][7], o: acende(d) ? 0.42 : 0.1, t: atraso(d) }; }),
+      nos: PONTOS.map((p, i) => ({ ...p, o: acende(DIST[i]) ? 1 : 0, t: atraso(DIST[i]) })) };
+  }
+}
+</script>
+</body>
+</html>

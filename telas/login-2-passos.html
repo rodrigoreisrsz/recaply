@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: entrar, passo a passo</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #0075de;outline-offset:2px}
+.pri:hover{background:#404040}.ver:hover{background:#f2f1ef}
+.sec:hover{background:#f6f5f4}
+.big:focus-visible{outline:0;border-color:#0075de !important}
+input::placeholder{color:#8a8580}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #ffffff; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.43">
+<header style="padding: 20px clamp(20px, 6vw, 96px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px"><span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px"><span>{{convite}}</span><button type="button" class="sec" onClick="{{alternar}}" style="height: 44px; padding: 0 23px; border: 0; border-radius: 9999px; background: #dfdcd9; color: #000000; font-weight: 500">{{outra}}</button></span></header>
+<main style="flex: 1; box-sizing: border-box; width: 100%; padding: 40px clamp(20px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center">
+<form onSubmit="{{avancar}}" style="display: flex; flex-direction: column; gap: 28px; max-width: 980px">
+<h1 style="margin: 0; font-size: clamp(40px, 5.600vw, 80px); line-height: 1; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance"><label for="{{campo}}">{{pergunta}}</label></h1>
+<div style="display: flex; align-items: center; gap: 12px; max-width: 760px">
+<input id="{{campo}}" class="big" type="{{tipo}}" autocomplete="{{auto}}" autocapitalize="{{caixa}}" placeholder="{{dica}}" value="{{valor}}" onChange="{{mudar}}" aria-invalid="{{invalido}}" aria-describedby="erro" style="flex: 1; min-width: 0; box-sizing: border-box; height: 72px; padding: 0; border: 0; border-bottom: 3px solid {{linha}}; border-radius: 0; background: transparent; color: #0d0d0d; font-size: clamp(22px, 2.600vw, 34px); letter-spacing: -0.02em">
+<sc-if value="{{ehSenha}}" hint-placeholder-val="{{false}}"><button type="button" class="ver" onClick="{{alternarSenha}}" aria-label="{{rotuloSenha}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #615d59; font-size: 15px; font-weight: 500">{{verSenha}}</button></sc-if>
+</div>
+<span id="erro" role="alert" style="min-height: 23px; margin-top: -12px; color: #b91c1c">{{erro}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="submit" class="pri" disabled="{{enviando}}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">{{botao}}</button>
+<sc-if value="{{podeVoltar}}" hint-placeholder-val="{{false}}"><button type="button" class="sec" onClick="{{voltar}}" style="height: 48px; padding: 0 23px; border: 0; border-radius: 9999px; background: #dfdcd9; color: #000000; font-weight: 500">Voltar</button></sc-if>
+</div>
+</form>
+</main>
+<ol aria-label="Etapas" style="margin: 0; padding: 36px clamp(20px, 6vw, 96px) 44px; list-style: none; background: #f9f9f8; display: flex">
+<sc-for list="{{etapas}}" as="e" hint-placeholder-count="2">
+<li style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<span aria-hidden="true" style="display: flex; align-items: center"><span style="flex: none; box-sizing: border-box; width: 44px; height: 44px; border-radius: 9999px; border: 3px solid {{e.borda}}; background: {{e.fundo}}"></span><span style="flex: 1; height: 3px; background: {{e.fio}}"></span></span>
+<span style="padding-right: 12px; min-width: 0"><span style="display: block; font-weight: 600">{{e.nome}}</span><span style="display: block; color: #615d59; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.valor}}</span></span>
+</li>
+</sc-for>
+</ol>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Mesmas regras e mensagens de UserRegisterRequest e UserLoginRequest
+const REGRA = {
+  nome: (v) => !v.trim() ? 'Nome é obrigatório.' : v.trim().length < 3 || v.trim().length > 100 ? 'Nome deve ter entre 3 a 100 caracteres.' : '',
+  email: (v) => !v.trim() ? 'E-mail é obrigatório.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'Informe um e-mail válido com @ e domínio (ex: nome@exemplo.com).' : '',
+  senha: (v) => !v.trim() ? 'Senha é obrigatória.' : v.length < 6 || v.length > 255 ? 'Senha deve ter entre 6 a 255 caracteres.' : ''
+};
+const INICIO = { modo: 'login', nome: '', email: '', senha: '', erros: {}, ver: false, enviando: false };
+const focar = (id) => { const el = document.getElementById(id); if (el) el.focus(); };
+function formulario(tela, neutra) {
+  const s = tela.state, set = (o, f) => tela.setState(o, f), cad = s.modo === 'cadastro';
+  const campos = cad ? ['nome', 'email', 'senha'] : ['email', 'senha'];
+  const mudar = (c) => (e) => set({ [c]: e.target.value, erros: { ...s.erros, [c]: '' } });
+  const trocar = (modo) => () => { if (modo !== s.modo && !s.enviando) set({ ...INICIO, modo, email: s.email }); };
+  const borda = (c) => s.erros[c] ? '#dc2626' : neutra;
+  const concluir = () => { set({ enviando: true, erros: {} }); tela.espera = setTimeout(() => tela.setState({ enviando: false }), 1400); };
+  return {
+    login: !cad, cadastro: cad, campos, concluir, irLogin: trocar('login'), irCadastro: trocar('cadastro'), alternar: trocar(cad ? 'login' : 'cadastro'),
+    fundoLogin: cad ? 'transparent' : '#ffffff', fundoCadastro: cad ? '#ffffff' : 'transparent',
+    convite: cad ? 'Já tem conta?' : 'Ainda não tem conta?', outra: cad ? 'Entrar' : 'Criar conta',
+    nome: s.nome, email: s.email, senha: s.senha, enviando: s.enviando, mNome: mudar('nome'), mEmail: mudar('email'), mSenha: mudar('senha'),
+    eNome: s.erros.nome || '', eEmail: s.erros.email || '', eSenha: s.erros.senha || (cad ? 'Use pelo menos 6 caracteres.' : ''), tSenha: s.erros.senha ? '#b91c1c' : '#615d59',
+    xNome: !!s.erros.nome, xEmail: !!s.erros.email, xSenha: !!s.erros.senha, cNome: borda('nome'), cEmail: borda('email'), cSenha: borda('senha'),
+    tipoSenha: s.ver ? 'text' : 'password', autoSenha: cad ? 'new-password' : 'current-password',
+    verSenha: s.ver ? 'Ocultar' : 'Mostrar', rotuloSenha: s.ver ? 'Ocultar senha' : 'Mostrar senha', alternarSenha: () => set({ ver: !s.ver }),
+    acao: s.enviando ? (cad ? 'Criando conta…' : 'Entrando…') : cad ? 'Criar conta' : 'Entrar',
+    enviar: (e) => {
+      e.preventDefault();
+      if (s.enviando) return;
+      const erros = {}; campos.forEach((c) => { const m = REGRA[c](s[c]); if (m) erros[c] = m; });
+      const ruim = campos.find((c) => erros[c]);
+      if (ruim) set({ erros }, () => focar(ruim)); else concluir();
+    }
+  };
+}
+const PERGUNTA = { nome: 'Como você quer ser chamado?', email: 'Qual é o seu e-mail?', senha: 'Qual é a sua senha?' };
+class Component extends DCLogic {
+  state = { ...INICIO, passo: 0 };
+  componentWillUnmount() { clearTimeout(this.espera); }
+  renderVals() {
+    const f = formulario(this, '#0d0d0d'), s = this.state, passo = Math.min(s.passo, f.campos.length - 1), c = f.campos[passo], ultimo = passo === f.campos.length - 1;
+    const ir = (p) => this.setState({ passo: p, erros: {}, ver: false }, () => focar(f.campos[p]));
+    return { ...f, alternar: () => this.setState({ ...INICIO, modo: f.cadastro ? 'login' : 'cadastro', email: s.email, passo: 0 }),
+      campo: c, ehSenha: c === 'senha', valor: s[c], erro: s.erros[c] || '', invalido: !!s.erros[c], linha: s.erros[c] ? '#dc2626' : '#0d0d0d',
+      pergunta: c === 'senha' && f.cadastro ? 'Crie uma senha' : PERGUNTA[c],
+      dica: { nome: 'Seu nome', email: 'nome@exemplo.com', senha: f.cadastro ? 'Pelo menos 6 caracteres' : 'Sua senha' }[c],
+      tipo: c === 'senha' ? f.tipoSenha : 'text', auto: { nome: 'name', email: 'email', senha: f.autoSenha }[c], caixa: c === 'nome' ? 'words' : 'none',
+      mudar: { nome: f.mNome, email: f.mEmail, senha: f.mSenha }[c],
+      botao: ultimo ? f.acao : 'Continuar', podeVoltar: passo > 0, voltar: () => ir(passo - 1),
+      avancar: (e) => { e.preventDefault(); if (s.enviando) return; const m = REGRA[c](s[c]); if (m) this.setState({ erros: { [c]: m } }, () => focar(c)); else if (ultimo) f.concluir(); else ir(passo + 1); },
+      etapas: f.campos.map((k, i) => ({ nome: { nome: 'Nome', email: 'E-mail', senha: 'Senha' }[k], valor: i < passo ? s[k] : '', borda: i < passo ? '#0d0d0d' : i === passo ? '#0075de' : '#cfcac5', fundo: i < passo ? '#0d0d0d' : i === passo ? '#0075de' : 'transparent', fio: i === f.campos.length - 1 ? 'transparent' : i < passo ? '#0d0d0d' : '#cfcac5' })) };
+  }
+}
+</script>
+</body>
+</html>

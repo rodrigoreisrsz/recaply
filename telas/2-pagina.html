@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: página do resumo</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0075de;outline-offset:2px}
+.row:hover{background:#efeeec}
+.pri:hover{background:#404040}
+input::placeholder,textarea::placeholder{color:#6f6b67}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #ffffff; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+<nav aria-label="Resumos" style="flex: 1 0 248px; max-width: 100%; box-sizing: border-box; background: #f9f9f8; border-right: 1px solid #f3f3f3; padding: 20px 12px; display: flex; flex-direction: column; gap: 18px; font-size: 15px">
+<span style="padding: 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<button class="row" style="min-height: 36px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #0d0d0d; display: flex; align-items: center; gap: 10px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</button>
+<button class="row" style="min-height: 36px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #0d0d0d; display: flex; align-items: center; gap: 10px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg><span style="flex: 1">Revisar hoje</span><span style="min-width: 22px; height: 22px; border-radius: 9999px; background: #ffb110; color: #000000; font-size: 13px; font-weight: 600; text-align: center; line-height: 22px">{{fila}}</span></button>
+<button class="row" style="min-height: 36px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #0d0d0d; display: flex; align-items: center; gap: 10px; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="7" r="2.500"></circle><circle cx="18" cy="6" r="2.500"></circle><circle cx="13" cy="18" r="2.500"></circle><path d="M8.500 7l7-.6M7.200 9.200l4.600 6.600M17.200 8.400l-3.200 7.200"></path></svg>Mapa</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 4px 8px; color: #615d59; font-size: 13px; font-weight: 500">Banco de dados</span>
+<sc-for list="{{lista}}" as="i" hint-placeholder-count="6">
+<button class="row" style="min-height: 34px; padding: 5px 8px; border: 0; border-radius: 6px; background: {{i.fundo}}; color: #0d0d0d; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: {{i.peso}}"><span style="flex: none; width: 8px; height: 8px; border-radius: 9999px; background: {{i.cor}}"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{i.nome}}</span></button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 4px 8px; color: #615d59; font-size: 13px; font-weight: 500">Outros temas</span>
+<sc-for list="{{temas}}" as="t" hint-placeholder-count="5">
+<button class="row" style="min-height: 34px; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: #0d0d0d; display: flex; justify-content: space-between; text-align: left"><span>{{t.nome}}</span><span style="color: #615d59; font-size: 14px">{{t.n}}</span></button>
+</sc-for>
+</div>
+<button style="margin-top: auto; height: 36px; border: 0; border-radius: 9999px; background: #dfdcd9; color: #000000; font-weight: 500">Novo resumo</button>
+</nav>
+<main style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 56px clamp(20px, 5vw, 72px) 80px">
+<article style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: clamp(34px, 4vw, 48px); line-height: 1.05; font-weight: 700; letter-spacing: -1.4px">Índices B-tree no PostgreSQL</h1>
+<dl style="margin: 4px 0 12px; display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 4px 16px; align-items: center; font-size: 15px">
+<dt style="color: #615d59">Criado em</dt><dd style="margin: 0; min-height: 36px; display: flex; align-items: center">4 de dezembro de 2026</dd>
+<dt style="color: #615d59">Intervalo</dt><dd style="margin: 0; display: flex; align-items: center; gap: 4px"><button class="row" onClick="{{menosInt}}" aria-label="Diminuir intervalo" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: #f9f9f8; font-size: 18px">−</button><span style="min-width: 76px; text-align: center">{{intervalo}}</span><button class="row" onClick="{{maisInt}}" aria-label="Aumentar intervalo" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: #f9f9f8; font-size: 18px">+</button></dd>
+<dt style="color: #615d59">Total de revisões</dt><dd style="margin: 0; display: flex; align-items: center; gap: 4px"><button class="row" onClick="{{menosTot}}" aria-label="Diminuir total de revisões" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: #f9f9f8; font-size: 18px">−</button><span style="min-width: 76px; text-align: center">{{total}}</span><button class="row" onClick="{{maisTot}}" aria-label="Aumentar total de revisões" style="width: 36px; height: 36px; border: 0; border-radius: 6px; background: #f9f9f8; font-size: 18px">+</button></dd>
+</dl>
+<p style="margin: 0">Um índice B-tree guarda as chaves em ordem, numa árvore balanceada. Em vez de ler a tabela inteira, o banco desce da raiz até a folha certa. Por isso a busca cresce em <a href="#ligados" style="white-space: nowrap">O(log n)</a>.</p>
+<figure style="margin: 8px 0; padding: 28px 20px 20px; border-radius: 12px; background: #e6f3fe">
+<svg viewBox="0 0 620 214" role="img" aria-label="Busca pela chave 42: da raiz para a página do meio e daí para a folha com 37, 42 e 48" style="display: block; width: 100%" font-size="15" font-weight="600" text-anchor="middle">
+<g fill="none" stroke="#6da9de" stroke-width="2"><path d="M290 40C290 66 110 56 110 84M330 40C330 66 510 56 510 84M90 124v40M130 124C130 146 188 142 188 164M490 124C490 146 432 142 432 164M530 124v40"></path><path d="M122 184h24M244 184h24M352 184h24M474 184h24" stroke-dasharray="3 4"></path></g>
+<path d="M310 40v44M310 124v40" fill="none" stroke="#000000" stroke-width="3"></path>
+<g fill="#ffffff"><rect x="60" y="84" width="100" height="40" rx="8"></rect><rect x="460" y="84" width="100" height="40" rx="8"></rect><rect x="20" y="164" width="102" height="40" rx="8"></rect><rect x="146" y="164" width="98" height="40" rx="8"></rect><rect x="376" y="164" width="98" height="40" rx="8"></rect><rect x="498" y="164" width="102" height="40" rx="8"></rect></g>
+<g fill="#000000"><rect x="250" y="0" width="120" height="40" rx="8"></rect><rect x="260" y="84" width="100" height="40" rx="8"></rect><rect x="268" y="164" width="84" height="40" rx="8"></rect></g>
+<g fill="#ffffff"><text x="310" y="25">30 · 60</text><text x="310" y="109">36 · 50</text><text x="310" y="189">37 <tspan fill="#ffb110">42</tspan> 48</text></g>
+<g fill="#0d0d0d"><text x="110" y="109">12 · 21</text><text x="510" y="109">71 · 88</text><text x="71" y="189">3 7 11</text><text x="195" y="189">14 18 20</text><text x="425" y="189">62 65 70</text><text x="549" y="189">90 94 99</text></g>
+</svg>
+<figcaption style="margin-top: 16px; font-size: 14px; color: #33485a">Buscar a chave 42 lê três páginas, não a tabela toda.</figcaption>
+</figure>
+<h2 style="margin: 12px 0 0; font-size: 22px; line-height: 1.27; font-weight: 700; letter-spacing: -0.25px">Quando ele ajuda</h2>
+<ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px">
+<li>Igualdade e intervalo: <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>IN</code>.</li>
+<li><code>ORDER BY</code> na mesma ordem do índice, sem passo de ordenação.</li>
+<li>Índice composto, quando o filtro usa a primeira coluna.</li>
+</ul>
+<pre style="margin: 0; padding: 18px 20px; border-radius: 8px; background: #f9f9f8; font: 14px/1.6 ui-monospace, Consolas, monospace; overflow-x: auto">CREATE INDEX idx_resumo_usuario_data
+  ON resumo (user_id, data_criacao);</pre>
+<h2 style="margin: 12px 0 0; font-size: 22px; line-height: 1.27; font-weight: 700; letter-spacing: -0.25px">Quanto custa</h2>
+<p style="margin: 0">Cada <code>INSERT</code> também escreve no índice. Um índice que nenhuma consulta usa só ocupa disco e atrasa a escrita. Confira com <code>EXPLAIN ANALYZE</code> antes de criar outro.</p>
+</article>
+</main>
+<aside aria-label="Revisões e ligações" style="flex: 1 0 320px; max-width: 100%; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<section style="padding: 24px; border-radius: 12px; border: 1px solid rgba(0,0,0,.1); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.27; font-weight: 700; letter-spacing: -0.25px">{{quando}}</h2>
+<span style="color: #615d59; font-size: 15px">{{resto}}</span>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<sc-for list="{{passos}}" as="p" hint-placeholder-count="5">
+<li style="display: flex; gap: 14px">
+<span aria-hidden="true" style="display: flex; flex-direction: column; align-items: center"><span style="box-sizing: border-box; width: 14px; height: 14px; margin-top: 4px; border-radius: 9999px; border: 2px solid {{p.borda}}; background: {{p.fundo}}"></span><span style="flex: 1; width: 2px; min-height: 12px; background: {{p.fio}}"></span></span>
+<span style="padding-bottom: 14px; font-size: 15px; font-weight: {{p.peso}}; color: {{p.cor}}">{{p.data}}<sc-if value="{{p.nota}}" hint-placeholder-val="{{false}}"><span style="display: block; font-weight: 400; font-size: 14px; color: #615d59">{{p.nota}}</span></sc-if></span>
+</li>
+</sc-for>
+</ol>
+<sc-if value="{{pode}}" hint-placeholder-val="{{true}}"><button class="pri" onClick="{{revisar}}" style="height: 44px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">Revisar agora</button></sc-if>
+<sc-if value="{{feito}}" hint-placeholder-val="{{false}}"><button onClick="{{desfazer}}" style="height: 44px; border: 0; border-radius: 9999px; background: #dfdcd9; color: #000000; font-weight: 500">Desfazer revisão</button></sc-if>
+</section>
+<section id="ligados" style="padding: 20px 24px 24px; border-radius: 12px; background: #f9f9f8; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Ligado a</h2>
+<svg viewBox="0 0 272 250" role="img" aria-label="Este resumo no centro, ligado a seis outros" style="display: block; width: 100%" font-size="15" font-weight="500" text-anchor="middle" fill="#0d0d0d">
+<path d="M136 122L52 40M136 122L212 34M136 122L30 128M136 122L240 118M136 122L66 208M136 122L204 206M52 40L30 128M204 206L240 118" stroke="#b9b4ae" stroke-width="1.500" fill="none"></path>
+<circle cx="136" cy="122" r="17" fill="#000000"></circle>
+<g fill="#0075de"><circle cx="52" cy="40" r="8"></circle><circle cx="240" cy="118" r="7"></circle><circle cx="66" cy="208" r="8"></circle><circle cx="204" cy="206" r="8"></circle></g>
+<circle cx="212" cy="34" r="10" fill="#ffb110"></circle><circle cx="30" cy="128" r="7" fill="#8f8a85"></circle>
+<g stroke="#f9f9f8" stroke-width="4" paint-order="stroke"><text x="64" y="22">Árvores binárias</text><text x="206" y="15">Big O</text><text x="50" y="154">Busca binária</text><text x="246" y="102">N+1</text><text x="66" y="234">Hash e colisões</text><text x="204" y="234">EXPLAIN</text></g>
+</svg>
+</section>
+</aside>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+// Dados de exemplo. Próxima revisão = última revisão + intervalo.
+const HOJE = new Date(2026, 11, 27);
+const data = (d) => { const t = new Date(HOJE); t.setDate(t.getDate() + d); return t.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+class Component extends DCLogic {
+  state = { int: 7, tot: 5, feito: false };
+  renderVals() {
+    const { int, tot, feito } = this.state;
+    const feitas = [{ d: -16, nota: 'Esqueci o índice composto' }, { d: -9, nota: 'Lembrei de quase tudo' }].concat(feito ? [{ d: 0, nota: 'Feita hoje' }] : []);
+    const prox = feitas[feitas.length - 1].d + int, faltam = tot - feitas.length;
+    const passos = feitas.map((f) => ({ data: data(f.d), nota: f.nota, borda: '#000000', fundo: '#000000', fio: '#000000', peso: 500, cor: '#0d0d0d' }));
+    for (let k = 0; k < faltam; k++) {
+      const base = Math.max(prox, 0), d = k === 0 ? prox : base + k * int, tarde = d < 0;
+      passos.push({ data: data(d), nota: tarde ? 'Atrasada' : k === 1 && prox < 0 ? 'Se você revisar hoje' : '', borda: tarde ? '#dc2626' : k === 0 ? '#0075de' : '#c9c4be', fundo: tarde ? '#dc2626' : '#ffffff', fio: '#dfdcd9', peso: k === 0 ? 600 : 400, cor: k === 0 ? '#0d0d0d' : '#615d59' });
+    }
+    if (passos.length) passos[passos.length - 1].fio = 'transparent';
+    const n = -prox;
+    return {
+      passos, feito, pode: !feito && faltam > 0, fila: feito ? 4 : 5,
+      intervalo: int + (int === 1 ? ' dia' : ' dias'), total: String(tot),
+      quando: faltam <= 0 ? 'Sequência concluída' : prox < 0 ? 'Atrasada há ' + n + (n === 1 ? ' dia' : ' dias') : prox === 0 ? 'Revisar hoje' : 'Próxima em ' + data(prox),
+      resto: feitas.length + ' de ' + tot + ' revisões feitas',
+      menosInt: () => this.setState({ int: Math.max(1, int - 1) }), maisInt: () => this.setState({ int: Math.min(60, int + 1) }),
+      menosTot: () => this.setState({ tot: Math.max(feitas.length, tot - 1) }), maisTot: () => this.setState({ tot: Math.min(10, tot + 1) }),
+      revisar: () => this.setState({ feito: true }), desfazer: () => this.setState({ feito: false }),
+      lista: [['Índices B-tree no PostgreSQL', feito ? '#0075de' : '#dc2626', 1], ['Transações e níveis de isolamento', '#ffb110'], ['Normalização até a 3FN', '#0075de'], ['Joins na prática', '#0075de'], ['EXPLAIN ANALYZE', '#0075de'], ['Locks e deadlocks', '#0075de'], ['ACID', '#8f8a85']].map(([nome, cor, a]) => ({ nome, cor, fundo: a ? '#efeeec' : 'transparent', peso: a ? 600 : 400 })),
+      temas: [['Java e Spring', 14], ['Redes', 14], ['Algoritmos', 14], ['Infra', 12], ['Arquitetura', 12]].map(([nome, n]) => ({ nome, n }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: revisão ativa</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#e6f3fe}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #0075de;outline-offset:2px}
+.pri:hover{background:#404040}.sec:hover{background:#f6f5f4}
+.pt:hover{background:#f9f9f8}
+textarea::placeholder{color:#5f6b75}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #e6f3fe; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+<header style="box-sizing: border-box; width: 100%; padding: 20px clamp(20px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<div role="group" aria-label="Fila de hoje" style="flex: 1 1 260px; display: flex; gap: 6px">
+<sc-for list="{{fila}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.ir}}" aria-label="{{f.nome}}" style="flex: 1; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 8px; border-radius: 9999px; background: {{f.cor}}"></span></button>
+</sc-for>
+</div>
+<span style="font-weight: 500">{{posicao}}</span>
+</header>
+<sc-if value="{{revendo}}" hint-placeholder-val="{{true}}">
+<main style="flex: 1; display: flex; flex-wrap: wrap">
+<section style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 500"><span style="padding: 3px 10px; border-radius: 6px; background: {{a.chip}}; color: {{a.tinta}}">{{a.quando}}</span>{{a.tema}}</span>
+<h1 style="margin: 0; font-size: clamp(36px, 4.200vw, 60px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance">{{a.pergunta}}</h1>
+</div>
+<label for="memoria" style="font-weight: 500">Escreva de memória, sem consultar</label>
+<textarea id="memoria" value="{{texto}}" onChange="{{escrever}}" placeholder="Comece pelo que vier primeiro" style="flex: 1; min-height: 240px; margin-top: -12px; box-sizing: border-box; width: 100%; padding: 20px; border: 1px solid rgba(0,0,0,.1); border-radius: 12px; background: #ffffff; color: #0d0d0d; font-size: 18px; line-height: 1.55; resize: vertical"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+<sc-if value="{{coberto}}" hint-placeholder-val="{{true}}"><button class="pri" onClick="{{mostrar}}" style="height: 44px; padding: 6px 20px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">Comparar com o resumo</button></sc-if>
+<sc-if value="{{aberto}}" hint-placeholder-val="{{false}}"><button class="pri" onClick="{{concluir}}" style="height: 44px; padding: 6px 20px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">Concluir revisão</button><span style="color: #33485a">{{a.proxima}}</span></sc-if>
+<sc-if value="{{coberto}}" hint-placeholder-val="{{true}}"><button class="sec" onClick="{{pular}}" style="height: 44px; padding: 6px 23px; border: 0; border-radius: 9999px; background: #dfdcd9; color: #000000; font-weight: 500">Deixar para o fim</button></sc-if>
+</div>
+</section>
+<section aria-label="Resumo guardado" style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: clamp(24px, 4vw, 56px); background: #ffffff; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 22px; line-height: 1.27; font-weight: 700; letter-spacing: -0.25px">{{a.nome}}</h2>
+<sc-if value="{{coberto}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1; min-height: 300px; display: grid; align-content: start; gap: 28px" aria-hidden="true">
+<sc-for list="{{tarjas}}" as="t" hint-placeholder-count="4"><div style="display: grid; gap: 10px"><span style="width: {{t.a}}; height: 16px; border-radius: 4px; background: #0d0d0d"></span><span style="width: {{t.b}}; height: 16px; border-radius: 4px; background: #dfdcd9"></span><span style="width: {{t.c}}; height: 16px; border-radius: 4px; background: #dfdcd9"></span></div></sc-for>
+</div>
+<p style="margin: 0; color: #615d59">Seu resumo fica coberto até você tentar lembrar.</p>
+</sc-if>
+<sc-if value="{{aberto}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; color: #615d59">Marque o que apareceu no seu texto.</p>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{pontos}}" as="p" hint-placeholder-count="4">
+<button class="pt" onClick="{{p.marcar}}" aria-pressed="{{p.sim}}" style="margin: 0 -12px; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #0d0d0d; display: flex; gap: 14px; text-align: left">
+<span style="flex: none; box-sizing: border-box; width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid {{p.borda}}; background: {{p.fundo}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg></span>
+<span><span style="display: block; font-weight: 600">{{p.t}}</span><span style="color: #615d59">{{p.d}}</span></span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-weight: 500">{{a.placar}}</p>
+</sc-if>
+<div style="border-top: 1px solid #e6e4e1; padding-top: 20px; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600">Puxa o fio destes resumos</h3>
+<div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<span aria-hidden="true" style="position: absolute; left: 8px; right: 0; top: 8px; height: 2px; background: #dfdcd9"></span>
+<sc-for list="{{a.fios}}" as="f" hint-placeholder-count="3"><span style="position: relative; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.35"><span style="box-sizing: border-box; width: 18px; height: 18px; border-radius: 9999px; border: 3px solid #ffffff; background: {{f.cor}}"></span>{{f.nome}}</span></sc-for>
+</div>
+</div>
+</section>
+</main>
+</sc-if>
+<sc-if value="{{fim}}" hint-placeholder-val="{{false}}">
+<main style="flex: 1; display: grid; place-items: center; padding: 40px 20px 80px">
+<div style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 32px">
+<h1 style="margin: 0; font-size: clamp(40px, 6vw, 72px); line-height: 1; font-weight: 500; letter-spacing: -0.03em">Fila de hoje limpa</h1>
+<div style="border-radius: 12px; background: #ffffff; padding: 8px 24px">
+<sc-for list="{{resultado}}" as="r" hint-placeholder-count="5"><div style="padding: 14px 0; border-top: 1px solid {{r.linha}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px"><span style="font-weight: 600">{{r.nome}}</span><span style="color: #615d59">{{r.quando}}</span></div></sc-for>
+</div>
+<button class="pri" onClick="{{recomecar}}" style="align-self: flex-start; height: 44px; padding: 6px 20px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500">Ver de novo</button>
+</div>
+</main>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Dados de exemplo. d = vencimento em dias a partir de hoje; int = intervalo; feitas e tot = revisões.
+const HOJE = new Date(2026, 11, 27);
+const data = (d) => { const t = new Date(HOJE); t.setDate(t.getDate() + d); return t.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+const A = '#0075de', Y = '#ffb110', G = '#a39e98', V = '#dc2626';
+const FILA = [
+  { nome: 'Índices B-tree no PostgreSQL', tema: 'Banco de dados', d: -2, int: 7, feitas: 2, tot: 5, pergunta: 'Por que um índice deixa a busca mais rápida?', fios: [['Árvores binárias', A], ['Complexidade Big O', Y], ['EXPLAIN ANALYZE', A]],
+    pontos: [['Árvore balanceada e em ordem', 'A busca desce da raiz até a folha, em O(log n).'], ['Serve para igualdade e intervalo', '=, <, >, BETWEEN e IN usam o índice.'], ['No composto, a primeira coluna manda', 'Sem ela no filtro, o índice ajuda pouco.'], ['Toda escrita fica mais cara', 'INSERT também precisa atualizar o índice.']] },
+  { nome: 'TCP: handshake e controle de fluxo', tema: 'Redes', d: -1, int: 10, feitas: 1, tot: 4, pergunta: 'Como duas máquinas abrem uma conexão TCP?', fios: [['HTTP: métodos e códigos de status', A], ['UDP', A], ['TLS e certificados', A]],
+    pontos: [['SYN, SYN-ACK, ACK', 'Três mensagens antes do primeiro dado.'], ['Números de sequência', 'Permitem reordenar e detectar perdas.'], ['Janela de recepção', 'O receptor diz quanto ainda cabe.'], ['Retransmissão', 'Sem confirmação no prazo, o segmento vai de novo.']] },
+  { nome: 'Injeção de dependência no Spring', tema: 'Java e Spring', d: 0, int: 7, feitas: 3, tot: 5, pergunta: 'Quem cria os objetos numa aplicação Spring?', fios: [['SOLID', G], ['Ciclo de vida dos beans', A], ['Testes com JUnit', A]],
+    pontos: [['O contêiner cria os beans', 'A classe não dá new no que usa.'], ['Prefira o construtor', 'O campo pode ser final e o teste fica simples.'], ['Singleton por padrão', 'Uma instância por contêiner, então evite estado.'], ['@Service, @Repository, @Component', 'Marcam o que o Spring deve encontrar.']] },
+  { nome: 'Transações e níveis de isolamento', tema: 'Banco de dados', d: 0, int: 15, feitas: 2, tot: 4, pergunta: 'O que uma transação enxerga das outras?', fios: [['ACID', G], ['Locks e deadlocks', A], ['Índices B-tree no PostgreSQL', V]],
+    pontos: [['Read Committed é o padrão', 'No PostgreSQL, cada comando vê o que já foi confirmado.'], ['Repeatable Read', 'A transação inteira lê a mesma foto dos dados.'], ['Serializable', 'O resultado equivale a rodar uma de cada vez.'], ['Mais isolamento, mais conflito', 'A aplicação precisa saber tentar de novo.']] },
+  { nome: 'Complexidade Big O', tema: 'Algoritmos', d: 0, int: 3, feitas: 4, tot: 6, pergunta: 'O que o Big O mede, e o que ele ignora?', fios: [['Busca binária', G], ['Merge sort', A], ['Índices B-tree no PostgreSQL', V]],
+    pontos: [['Mede crescimento', 'Como o custo sobe quando a entrada aumenta.'], ['Ignora constantes', 'O(2n) e O(n) são a mesma classe.'], ['O termo dominante fica', 'n² + n vira O(n²).'], ['Vale para tempo e memória', 'São duas contas separadas.']] }
+];
+const INICIO = 'As chaves ficam em ordem numa árvore, então o banco não precisa ler a tabela toda. Ele desce da raiz até a folha.\n\nServe pra igualdade e também pra intervalo, tipo BETWEEN.';
+class Component extends DCLogic {
+  state = { ordem: [0, 1, 2, 3, 4], feitos: [], atual: 0, aberto: false, textos: { 0: INICIO }, marcas: {} };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), f = FILA[s.atual], m = s.marcas[s.atual] || {};
+    const fim = s.feitos.length === FILA.length, lembrou = Object.values(m).filter(Boolean).length;
+    const resta = f.tot - f.feitas - 1;
+    return {
+      fim, revendo: !fim, aberto: s.aberto, coberto: !s.aberto, texto: s.textos[s.atual] || '',
+      posicao: fim ? 'Tudo revisado' : s.feitos.length === 0 ? '5 para revisar' : 5 - s.feitos.length === 1 ? 'Falta 1' : 'Faltam ' + (5 - s.feitos.length),
+      fila: s.ordem.map((i) => ({ nome: FILA[i].nome, cor: s.feitos.includes(i) ? '#000000' : i === s.atual && !fim ? '#0075de' : '#b5cfe3', ir: () => !s.feitos.includes(i) && set({ atual: i, aberto: false }) })),
+      a: { ...f, quando: f.d === 0 ? 'Hoje' : f.d === -1 ? 'Atrasada há 1 dia' : 'Atrasada há ' + -f.d + ' dias', chip: f.d < 0 ? '#ffd9d5' : '#ffd88a', tinta: f.d < 0 ? '#8f1414' : '#4a3100',
+        proxima: resta ? 'Próxima em ' + data(f.int) : 'Última da sequência', placar: lembrou + ' de ' + f.pontos.length + ' pontos lembrados', fios: f.fios.map(([nome, cor]) => ({ nome, cor })) },
+      pontos: f.pontos.map(([t, d], k) => ({ t, d, sim: !!m[k], borda: m[k] ? '#0075de' : '#a39e98', fundo: m[k] ? '#0075de' : '#ffffff', marcar: () => set({ marcas: { ...s.marcas, [s.atual]: { ...m, [k]: !m[k] } } }) })),
+      tarjas: [['46%', '88%', '62%'], ['58%', '74%', '40%'], ['52%', '92%', '55%'], ['40%', '80%', '34%']].map(([a, b, c]) => ({ a, b, c })),
+      escrever: (e) => set({ textos: { ...s.textos, [s.atual]: e.target.value } }),
+      mostrar: () => set({ aberto: true }),
+      pular: () => { const o = [...s.ordem.filter((i) => i !== s.atual), s.atual]; set({ ordem: o, atual: o.find((i) => !s.feitos.includes(i)), aberto: false }); },
+      concluir: () => { const feitos = [...s.feitos, s.atual], p = s.ordem.find((i) => !feitos.includes(i)); set({ feitos, atual: p ?? s.atual, aberto: false }); },
+      recomecar: () => set({ feitos: [], atual: 0, aberto: false, marcas: {}, ordem: [0, 1, 2, 3, 4] }),
+      resultado: FILA.map((x, i) => ({ nome: x.nome, linha: i ? '#f3f3f3' : 'transparent', quando: x.tot - x.feitas - 1 ? 'volta em ' + data(x.int) : 'sequência concluída' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

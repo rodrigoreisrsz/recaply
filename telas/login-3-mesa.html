@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: entrar, mesa</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#cfe6fb}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #0075de;outline-offset:2px}
+.pri:hover{background:#404040}.ver:hover{background:#f2f1ef}
+
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #cfe6fb; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.43">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M290 210C420 210 460 330 560 380M250 660C400 660 450 560 560 520M1150 190C1020 190 980 320 880 370M1190 640C1050 640 990 560 880 520M250 210C130 330 130 540 220 650M1180 200C1330 330 1330 520 1220 640" fill="none" stroke="#0d0d0d" stroke-width="2"></path>
+<sc-for list="{{folhas}}" as="f" hint-placeholder-count="6">
+<g transform="{{f.pos}}">
+<rect x="8" y="12" width="270" height="330" rx="12" fill="#a9cdec"></rect><rect width="270" height="330" rx="12" fill="#ffffff"></rect>
+<circle cx="32" cy="38" r="9" fill="{{f.cor}}"></circle>
+<text x="24" y="82" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#0d0d0d">{{f.a}}</text><text x="24" y="109" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#0d0d0d">{{f.b}}</text>
+<g fill="#dfdcd9"><rect x="24" y="136" width="222" height="10" rx="3"></rect><rect x="24" y="156" width="196" height="10" rx="3"></rect><rect x="24" y="176" width="140" height="10" rx="3"></rect><rect x="24" y="284" width="210" height="10" rx="3"></rect><rect x="24" y="304" width="120" height="10" rx="3"></rect></g>
+<rect x="24" y="202" width="222" height="64" rx="8" fill="{{f.bloco}}"></rect>
+</g>
+</sc-for>
+</svg>
+<main style="position: relative; flex: 1; display: grid; place-items: center; padding: 32px 16px">
+<div style="box-sizing: border-box; width: 100%; max-width: 440px; padding: clamp(24px, 4vw, 40px); border-radius: 12px; background: #ffffff; border: 1px solid rgba(0,0,0,.1); box-shadow: 0 18px 60px #00000012, 0 6px 15px #00000008; display: flex; flex-direction: column; gap: 24px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.08; font-weight: 700; letter-spacing: -1px; text-wrap: balance">{{titulo}}</h1>
+<form onSubmit="{{enviar}}" style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{cadastro}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nome" style="font-weight: 500">Nome</label>
+<input id="nome" name="name" type="text" autocomplete="name" value="{{nome}}" onChange="{{mNome}}" aria-invalid="{{xNome}}" aria-describedby="erro-nome" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 14px 6px 14px; border: 1px solid {{cNome}}; border-radius: 8px; background: #ffffff; color: #0d0d0d">
+<span id="erro-nome" style="font-size: 14px; color: #b91c1c">{{eNome}}</span>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="email" style="font-weight: 500">E-mail</label>
+<input id="email" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" value="{{email}}" onChange="{{mEmail}}" aria-invalid="{{xEmail}}" aria-describedby="erro-email" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 14px 6px 14px; border: 1px solid {{cEmail}}; border-radius: 8px; background: #ffffff; color: #0d0d0d">
+<span id="erro-email" style="font-size: 14px; color: #b91c1c">{{eEmail}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="senha" style="font-weight: 500">Senha</label>
+<div style="position: relative"><input id="senha" name="password" type="{{tipoSenha}}" autocomplete="{{autoSenha}}" value="{{senha}}" onChange="{{mSenha}}" aria-invalid="{{xSenha}}" aria-describedby="erro-senha" style="box-sizing: border-box; width: 100%; height: 48px; padding: 6px 96px 6px 14px; border: 1px solid {{cSenha}}; border-radius: 8px; background: #ffffff; color: #0d0d0d"><button type="button" class="ver" onClick="{{alternarSenha}}" aria-label="{{rotuloSenha}}" style="position: absolute; right: 2px; top: 2px; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #615d59; font-size: 15px; font-weight: 500">{{verSenha}}</button></div>
+<span id="erro-senha" style="font-size: 14px; color: {{tSenha}}">{{eSenha}}</span>
+</div>
+<button type="submit" class="pri" disabled="{{enviando}}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-weight: 500; margin-top: 4px">{{acao}}</button>
+</form>
+<p style="margin: 0; color: #615d59">{{convite}} <button type="button" onClick="{{alternar}}" style="min-height: 32px; padding: 0 2px; border: 0; background: transparent; color: #0d0d0d; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">{{outra}}</button></p>
+</div>
+</main>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Mesmas regras e mensagens de UserRegisterRequest e UserLoginRequest
+const REGRA = {
+  nome: (v) => !v.trim() ? 'Nome é obrigatório.' : v.trim().length < 3 || v.trim().length > 100 ? 'Nome deve ter entre 3 a 100 caracteres.' : '',
+  email: (v) => !v.trim() ? 'E-mail é obrigatório.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? 'Informe um e-mail válido com @ e domínio (ex: nome@exemplo.com).' : '',
+  senha: (v) => !v.trim() ? 'Senha é obrigatória.' : v.length < 6 || v.length > 255 ? 'Senha deve ter entre 6 a 255 caracteres.' : ''
+};
+const INICIO = { modo: 'login', nome: '', email: '', senha: '', erros: {}, ver: false, enviando: false };
+const focar = (id) => { const el = document.getElementById(id); if (el) el.focus(); };
+function formulario(tela, neutra) {
+  const s = tela.state, set = (o, f) => tela.setState(o, f), cad = s.modo === 'cadastro';
+  const campos = cad ? ['nome', 'email', 'senha'] : ['email', 'senha'];
+  const mudar = (c) => (e) => set({ [c]: e.target.value, erros: { ...s.erros, [c]: '' } });
+  const trocar = (modo) => () => { if (modo !== s.modo && !s.enviando) set({ ...INICIO, modo, email: s.email }); };
+  const borda = (c) => s.erros[c] ? '#dc2626' : neutra;
+  const concluir = () => { set({ enviando: true, erros: {} }); tela.espera = setTimeout(() => tela.setState({ enviando: false }), 1400); };
+  return {
+    login: !cad, cadastro: cad, campos, concluir, irLogin: trocar('login'), irCadastro: trocar('cadastro'), alternar: trocar(cad ? 'login' : 'cadastro'),
+    fundoLogin: cad ? 'transparent' : '#ffffff', fundoCadastro: cad ? '#ffffff' : 'transparent',
+    convite: cad ? 'Já tem conta?' : 'Ainda não tem conta?', outra: cad ? 'Entrar' : 'Criar conta',
+    nome: s.nome, email: s.email, senha: s.senha, enviando: s.enviando, mNome: mudar('nome'), mEmail: mudar('email'), mSenha: mudar('senha'),
+    eNome: s.erros.nome || '', eEmail: s.erros.email || '', eSenha: s.erros.senha || (cad ? 'Use pelo menos 6 caracteres.' : ''), tSenha: s.erros.senha ? '#b91c1c' : '#615d59',
+    xNome: !!s.erros.nome, xEmail: !!s.erros.email, xSenha: !!s.erros.senha, cNome: borda('nome'), cEmail: borda('email'), cSenha: borda('senha'),
+    tipoSenha: s.ver ? 'text' : 'password', autoSenha: cad ? 'new-password' : 'current-password',
+    verSenha: s.ver ? 'Ocultar' : 'Mostrar', rotuloSenha: s.ver ? 'Ocultar senha' : 'Mostrar senha', alternarSenha: () => set({ ver: !s.ver }),
+    acao: s.enviando ? (cad ? 'Criando conta…' : 'Entrando…') : cad ? 'Criar conta' : 'Entrar',
+    enviar: (e) => {
+      e.preventDefault();
+      if (s.enviando) return;
+      const erros = {}; campos.forEach((c) => { const m = REGRA[c](s[c]); if (m) erros[c] = m; });
+      const ruim = campos.find((c) => erros[c]);
+      if (ruim) set({ erros }, () => focar(ruim)); else concluir();
+    }
+  };
+}
+const FOLHAS = [
+  ['translate(26 -24) rotate(-6 135 165)', 'Complexidade', 'Big O', '#ffb110', '#fff0cc'], ['translate(186 116) rotate(4 135 165)', 'Índices B-tree', 'no PostgreSQL', '#dc2626', '#e6f3fe'],
+  ['translate(60 520) rotate(-3 135 165)', 'Injeção de', 'dependência', '#0075de', '#f2f1ef'], ['translate(1010 30) rotate(-4 135 165)', 'TCP: handshake', 'e janela', '#0075de', '#fef3f1'],
+  ['translate(1210 170) rotate(6 135 165)', 'Hash e', 'colisões', '#a39e98', '#e6f3fe'], ['translate(1060 530) rotate(3 135 165)', 'Transações', 'e isolamento', '#ffb110', '#f2f1ef']
+];
+class Component extends DCLogic {
+  state = { ...INICIO };
+  componentWillUnmount() { clearTimeout(this.espera); }
+  renderVals() {
+    const f = formulario(this, '#cfcac5');
+    return { ...f, titulo: f.cadastro ? 'Um lugar para tudo o que você estuda' : 'Seus resumos estão aqui', folhas: FOLHAS.map(([pos, a, b, cor, bloco]) => ({ pos, a, b, cor, bloco })) };
+  }
+}
+</script>
+</body>
+</html>

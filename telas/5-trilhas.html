@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recaply: trilhas</title>
+<script src="./support.js"></script>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#0d0d0d}a:hover{color:#0075de}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid #0075de;outline-offset:-2px}
+.pri:hover{background:#404040}
+.lin:hover{background:#f9f9f8}
+</style>
+</head>
+<body>
+<script type="text/x-dc-template">
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #ffffff; color: #0d0d0d; font-family: 'Die Grotesk', Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.43">
+<header style="padding: 20px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: -0.25px">Recaply</span>
+<span style="flex: 1"></span>
+<div role="group" aria-label="Ordenar por" style="display: flex; gap: 2px; padding: 3px; border-radius: 9999px; background: #f2f1ef">
+<sc-for list="{{ordens}}" as="o" hint-placeholder-count="2"><button onClick="{{o.usar}}" aria-pressed="{{o.ativo}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 9999px; background: {{o.fundo}}; color: #0d0d0d; font-weight: 500">{{o.nome}}</button></sc-for>
+</div>
+<button class="pri" style="height: 44px; padding: 6px 20px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-size: 16px; font-weight: 500">Novo resumo</button>
+</header>
+<div style="padding: 20px 32px 28px">
+<h1 style="margin: 0; font-size: clamp(34px, 4vw, 54px); line-height: 1.04; font-weight: 700; letter-spacing: -1.6px">{{titulo}}</h1>
+</div>
+<main style="flex: 1; overflow-x: auto">
+<div style="min-width: 1080px; padding: 0 32px 24px; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 428px minmax(0, 1fr); align-items: end">
+<span style="padding-bottom: 10px; color: #615d59">Revisões por dia</span>
+<div style="position: relative; height: 92px">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="20">
+<span style="position: absolute; bottom: 26px; left: {{d.x}}; width: {{d.w}}; height: {{d.h}}; border-radius: 3px 3px 0 0; background: {{d.cor}}"></span>
+<sc-if value="{{d.rot}}" hint-placeholder-val="{{false}}"><span style="position: absolute; bottom: 0; left: {{d.meio}}; transform: translateX(-50%); padding: 1px 7px; border-radius: 9999px; background: {{d.rf}}; font-size: 13px; font-weight: {{d.rp}}; color: {{d.rc}}; white-space: nowrap">{{d.rot}}</span></sc-if>
+</sc-for>
+</div>
+</div>
+<div style="position: relative">
+<svg viewBox="{{arcoVista}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 120px; height: {{altura}}; pointer-events: none; z-index: 1">
+<sc-for list="{{arcos}}" as="a" hint-placeholder-count="8"><path d="{{a.d}}" fill="none" stroke="{{a.cor}}" stroke-width="{{a.w}}"></path></sc-for>
+</svg>
+<span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: calc(428px + (100% - 428px) * {{hojeX}}); width: 2px; margin-left: -1px; background: #0d0d0d"></span>
+<sc-for list="{{linhas}}" as="r" hint-placeholder-count="13">
+<button class="lin" onClick="{{r.ver}}" aria-pressed="{{r.ativo}}" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid #f3f3f3; background: {{r.fundo}}; color: #0d0d0d; display: grid; grid-template-columns: 428px minmax(0, 1fr); align-items: center; text-align: left">
+<span style="padding-left: 112px; display: flex; align-items: center; gap: 10px; font-weight: {{r.peso}}"><span style="flex: none; width: 12px; height: 12px; border-radius: 9999px; background: {{r.cor}}"></span><span style="min-width: 0; padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.nome}}</span></span>
+<span style="position: relative; height: 100%; overflow: hidden">
+<span style="position: absolute; top: 21px; height: 2px; left: {{r.x0}}; width: {{r.xw}}; background: #dfdcd9"></span>
+<span style="position: absolute; top: 21px; height: 2px; left: {{r.x0}}; width: {{r.xf}}; background: #0d0d0d"></span>
+<sc-for list="{{r.pts}}" as="p" hint-placeholder-count="4"><span style="box-sizing: border-box; position: absolute; top: 14px; left: {{p.x}}; width: 16px; height: 16px; margin-left: -8px; border-radius: {{p.raio}}; border: 2px solid {{p.b}}; background: {{p.f}}"></span></sc-for>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</main>
+<section aria-label="Resumo selecionado" style="padding: 20px 32px 24px; background: #f2f9ff; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px">
+<div style="flex: 1 1 300px; min-width: 0"><h2 style="margin: 0; font-size: 22px; line-height: 1.27; font-weight: 700; letter-spacing: -0.25px">{{sel.nome}}</h2><span style="color: #4d5a66">{{sel.info}}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="margin-right: 4px">A cada</span><button onClick="{{menosInt}}" aria-label="Diminuir intervalo" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #ffffff; color: #0d0d0d; font-size: 20px">−</button><span style="min-width: 58px; text-align: center; font-weight: 600">{{sel.int}}</span><button onClick="{{maisInt}}" aria-label="Aumentar intervalo" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #ffffff; color: #0d0d0d; font-size: 20px">+</button></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="margin-right: 4px">Total</span><button onClick="{{menosTot}}" aria-label="Diminuir total de revisões" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #ffffff; color: #0d0d0d; font-size: 20px">−</button><span style="min-width: 80px; text-align: center; font-weight: 600">{{sel.tot}}</span><button onClick="{{maisTot}}" aria-label="Aumentar total de revisões" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #ffffff; color: #0d0d0d; font-size: 20px">+</button></div>
+<sc-if value="{{sel.pode}}" hint-placeholder-val="{{true}}"><button class="pri" onClick="{{revisar}}" style="height: 44px; padding: 6px 20px; border: 0; border-radius: 9999px; background: #000000; color: #ffffff; font-size: 16px; font-weight: 500">Revisar</button></sc-if>
+</section>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+// Dados de exemplo: [título, tema, intervalo em dias, total, datas das revisões feitas em dias a partir de hoje, criação]
+const D = [
+  ['Índices B-tree no PostgreSQL', 0, 7, 5, [-16, -9], -23], ['TCP: handshake e controle de fluxo', 2, 10, 4, [-11], -21],
+  ['Injeção de dependência no Spring', 1, 7, 5, [-21, -14, -7], -28], ['Transações e níveis de isolamento', 0, 15, 4, [-30, -15], -45],
+  ['Complexidade Big O', 3, 3, 6, [-12, -9, -6, -3], -15], ['Hash e colisões', 3, 5, 5, [-4], -9],
+  ['Docker: imagens e camadas', 4, 7, 4, [-13, -6], -20], ['JWT: como a autenticação funciona', 1, 7, 4, [], -5],
+  ['JPA e o problema N+1', 1, 5, 4, [-2], -7], ['HTTP: métodos e códigos de status', 2, 14, 3, [-24, -10], -38],
+  ['Normalização até a 3FN', 0, 10, 4, [-25, -15, -5], -35], ['DNS passo a passo', 2, 10, 3, [-39, -29, -19], -49], ['Busca binária', 3, 7, 5, [-55, -48, -41, -34, -27], -62]
+];
+const TEMAS = ['Banco de dados', 'Java e Spring', 'Redes', 'Algoritmos', 'Infra'];
+const LIG = [[0, 4], [0, 12], [0, 5], [0, 8], [0, 3], [1, 9], [1, 11], [2, 8], [4, 12], [4, 5], [7, 9], [9, 11], [3, 10], [2, 7]];
+const COR = { late: '#dc2626', today: '#ffb110', on: '#0075de', ok: '#a39e98' };
+const HOJE = new Date(2026, 11, 27), INI = -28, FIM = 35, N = FIM - INI;
+const data = (d, mes) => { const t = new Date(HOJE); t.setDate(t.getDate() + d); return t.toLocaleDateString('pt-BR', { day: 'numeric', month: mes }).replace('.', ''); };
+const pc = (d) => (d - INI + 0.5) / N * 100 + '%';
+class Component extends DCLogic {
+  state = { sel: 0, ordem: 'data', int: {}, tot: {}, hoje: {} };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const todos = D.map((r, i) => {
+      const int = s.int[i] ?? r[2], feitas = s.hoje[i] ? [...r[4], 0] : r[4], tot = Math.max(s.tot[i] ?? r[3], feitas.length);
+      const ult = feitas.length ? feitas[feitas.length - 1] : r[5], prox = ult + int, falta = tot - feitas.length;
+      const est = !falta ? 'ok' : prox < 0 ? 'late' : prox === 0 ? 'today' : 'on';
+      const futuras = Array.from({ length: falta }, (_, k) => Math.max(prox, 0) + k * int);
+      return { i, nome: r[0], tema: r[1], int, tot, feitas, criado: r[5], ult, prox, falta, est, futuras };
+    });
+    const ord = [...todos].sort((a, b) => s.ordem === 'tema' ? a.tema - b.tema || a.prox - b.prox : (a.est === 'ok') - (b.est === 'ok') || a.prox - b.prox);
+    const pos = {}; ord.forEach((o, k) => { pos[o.i] = k; });
+    const viz = new Set(LIG.filter((l) => l.includes(s.sel)).flat());
+    const conta = (d) => todos.filter((o) => o.feitas.includes(d) || o.futuras.includes(d)).length;
+    const a = todos[s.sel], n = todos.filter((o) => o.est === 'late' || o.est === 'today').length;
+    const H = 44 * D.length;
+    return {
+      titulo: n === 0 ? 'Nenhuma revisão para hoje' : n === 1 ? '1 revisão para hoje' : n + ' revisões para hoje',
+      ordens: [['data', 'Próxima revisão'], ['tema', 'Tema']].map(([k, nome]) => ({ nome, ativo: s.ordem === k, fundo: s.ordem === k ? '#ffffff' : 'transparent', usar: () => set({ ordem: k }) })),
+      hojeX: (0 - INI + 0.5) / N, altura: H + 'px', arcoVista: '0 0 120 ' + H,
+      dias: Array.from({ length: N }, (_, k) => {
+        const d = INI + k, c = conta(d), r = d === 0 ? 'Hoje' : d % 7 === 0 ? data(d, 'short') : '';
+        return { x: 'calc(' + k / N * 100 + '% + 2px)', w: 'calc(' + 100 / N + '% - 4px)', h: c * 12 + 'px', meio: pc(d), cor: d === 0 ? '#ffb110' : d < 0 ? '#0d0d0d' : '#6da9de', rot: r, rf: d === 0 ? '#0d0d0d' : 'transparent', rc: d === 0 ? '#ffffff' : '#615d59', rp: d === 0 ? 600 : 400 };
+      }),
+      arcos: LIG.map(([x, y]) => {
+        const p = pos[x] * 44 + 22, q = pos[y] * 44 + 22, on = x === s.sel || y === s.sel, dx = 14 + Math.min(Math.abs(p - q) / H * 130, 84);
+        return { on, cor: on ? '#0d0d0d' : '#d9d5d0', w: on ? 2 : 1.25, d: 'M110 ' + p + 'C' + (110 - dx * 1.2) + ' ' + p + ' ' + (110 - dx * 1.2) + ' ' + q + ' 110 ' + q };
+      }).sort((x, y) => x.on - y.on),
+      linhas: ord.map((o) => {
+        const fimD = o.falta ? o.futuras[o.futuras.length - 1] : o.ult, pts = [];
+        o.feitas.forEach((d) => pts.push({ x: pc(d), b: o.est === 'ok' ? '#a39e98' : '#0d0d0d', f: o.est === 'ok' ? '#a39e98' : '#0d0d0d', raio: '9999px' }));
+        if (o.est === 'late') pts.push({ x: pc(o.prox), b: COR.late, f: '#ffffff', raio: '9999px' });
+        o.futuras.forEach((d, k) => pts.push({ x: pc(d), b: k ? '#6da9de' : COR[o.est], f: k ? '#ffffff' : COR[o.est], raio: '9999px' }));
+        const w = (d) => Math.max(0, (d - Math.max(o.criado, INI - 1)) / N * 100) + '%';
+        return { nome: o.nome, cor: COR[o.est], ativo: o.i === s.sel, peso: o.i === s.sel ? 700 : viz.has(o.i) ? 600 : 400, fundo: o.i === s.sel ? '#f2f9ff' : 'transparent', x0: pc(Math.max(o.criado, INI - 1)), xw: w(fimD), xf: o.est === 'ok' ? '0' : w(o.ult), pts, ver: () => set({ sel: o.i }) };
+      }),
+      sel: { nome: a.nome, int: a.int + (a.int === 1 ? ' dia' : ' dias'), tot: a.tot + (a.tot === 1 ? ' revisão' : ' revisões'), pode: a.falta > 0 && !s.hoje[s.sel],
+        info: TEMAS[a.tema] + ', ' + a.feitas.length + ' feitas. ' + (a.est === 'ok' ? 'Sequência concluída' : a.est === 'late' ? 'Venceu em ' + data(a.prox, 'long') : a.est === 'today' ? 'Vence hoje' : 'Próxima em ' + data(a.prox, 'long')) },
+      menosInt: () => set({ int: { ...s.int, [s.sel]: Math.max(1, a.int - 1) } }), maisInt: () => set({ int: { ...s.int, [s.sel]: Math.min(60, a.int + 1) } }),
+      menosTot: () => set({ tot: { ...s.tot, [s.sel]: Math.max(1, a.tot - 1) } }), maisTot: () => set({ tot: { ...s.tot, [s.sel]: Math.min(12, a.tot + 1) } }),
+      revisar: () => set({ hoje: { ...s.hoje, [s.sel]: true } })
+    };
+  }
+}
+</script>
+</body>
+</html>
