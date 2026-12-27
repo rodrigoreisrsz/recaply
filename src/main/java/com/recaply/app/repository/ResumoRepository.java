@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface ResumoRepository extends JpaRepository<Resumo, Integer> {
     Optional<Resumo> findByTitulo(String titulo);
     Optional<Resumo> findByConteudo(String conteudo);
-    Optional<Resumo> findByResumoIdAndUserUserId(Integer resumoId, Integer userId);
+    Optional<Resumo> findByResumoIdAndUserUserId(Integer resumoId, Long userId);
     List<Resumo> findByUserUserId(Long userId);
+
 }

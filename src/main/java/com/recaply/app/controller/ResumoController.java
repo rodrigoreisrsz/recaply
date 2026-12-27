@@ -31,4 +31,13 @@ public class ResumoController {
         return service.listAll(user);
     }
 
+    @PutMapping("/{id}")
+    public ResumoResponse update(@PathVariable Integer id, @Valid @RequestBody ResumoRequest request, @AuthenticationPrincipal User user){
+        return service.update(id, request, user);
+    }
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Integer id, @AuthenticationPrincipal User user){
+        service.delete(id, user);
+    }
 }

@@ -10,5 +10,7 @@ import java.util.List;
 public interface ResumoService {
     ResumoResponse create(ResumoRequest request, User user);
     List<ResumoResponse> listAll(User user);
+    void delete(Integer id, User user);
+    ResumoResponse update(Integer id, ResumoRequest request, User user);
 
 }
