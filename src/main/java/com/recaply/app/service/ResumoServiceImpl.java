@@ -10,6 +10,7 @@ import com.recaply.app.repository.ResumoRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -34,6 +35,9 @@ public class ResumoServiceImpl implements ResumoService{
         return repository.findByUserUserId(user.getUserId())
                 .stream()
                 .map(mapper::toResumoResponse)
+                // quem vence primeiro aparece no topo; concluídos vão para o fim
+                .sorted(Comparator.comparing(ResumoResponse::proximaRevisao,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
     }
 

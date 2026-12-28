@@ -1,6 +1,7 @@
 package com.recaply.app.service;
 import com.recaply.app.dto.revisao.*;
 import com.recaply.app.entity.*;
+import com.recaply.app.exception.BusinessException;
 import com.recaply.app.exception.NotFoundException;
 import com.recaply.app.mapper.RevisaoMapper;
 import com.recaply.app.repository.*;
@@ -18,6 +19,9 @@ public class RevisaoServiceImpl implements RevisaoService {
     @Override
     public RevisaoResponse create(RevisaoRequest request, User user) {
         Resumo resumo = getResumoDoUsuario(request.resumoId(), user);
+        if (resumo.isConcluido()) {
+            throw new BusinessException("A sequência de revisões deste resumo já foi concluída.");
+        }
         Revisao revisao = mapper.toEntity(request);
         revisao.setResumo(resumo);
         revisao.setDataRevisao(LocalDate.now());
