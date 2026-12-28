@@ -1,11 +1,13 @@
 package com.recaply.app.service;
 import com.recaply.app.dto.revisao.*;
 import com.recaply.app.entity.*;
+import com.recaply.app.entity.TipoAtividade;
 import com.recaply.app.exception.BusinessException;
 import com.recaply.app.exception.NotFoundException;
 import com.recaply.app.mapper.RevisaoMapper;
 import com.recaply.app.repository.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 @Service
@@ -13,10 +15,13 @@ public class RevisaoServiceImpl implements RevisaoService {
     private final RevisaoRepository repository;
     private final ResumoRepository resumoRepository;
     private final RevisaoMapper mapper;
-    public RevisaoServiceImpl(RevisaoRepository repository, ResumoRepository resumoRepository, RevisaoMapper mapper) {
+    private final AtividadeService atividades;
+    public RevisaoServiceImpl(RevisaoRepository repository, ResumoRepository resumoRepository, RevisaoMapper mapper, AtividadeService atividades) {
         this.repository = repository; this.resumoRepository = resumoRepository; this.mapper = mapper;
+        this.atividades = atividades;
     }
     @Override
+    @Transactional
     public RevisaoResponse create(RevisaoRequest request, User user) {
         Resumo resumo = getResumoDoUsuario(request.resumoId(), user);
         if (resumo.isConcluido()) {
@@ -25,7 +30,9 @@ public class RevisaoServiceImpl implements RevisaoService {
         Revisao revisao = mapper.toEntity(request);
         revisao.setResumo(resumo);
         revisao.setDataRevisao(LocalDate.now());
-        return mapper.toRevisaoResponse(repository.save(revisao));
+        Revisao salva = repository.save(revisao);
+        atividades.registrar(user, TipoAtividade.REVISAO_FEITA);
+        return mapper.toRevisaoResponse(salva);
     }
 
     @Override

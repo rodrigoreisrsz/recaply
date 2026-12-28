@@ -3,11 +3,13 @@ package com.recaply.app.service;
 import com.recaply.app.dto.resumo.ResumoRequest;
 import com.recaply.app.dto.resumo.ResumoResponse;
 import com.recaply.app.entity.Resumo;
+import com.recaply.app.entity.TipoAtividade;
 import com.recaply.app.entity.User;
 import com.recaply.app.exception.NotFoundException;
 import com.recaply.app.mapper.ResumoMapper;
 import com.recaply.app.repository.ResumoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -17,18 +19,22 @@ import java.util.List;
 public class ResumoServiceImpl implements ResumoService{
     private final ResumoRepository repository;
     private final ResumoMapper mapper;
+    private final AtividadeService atividades;
 
-    public ResumoServiceImpl(ResumoRepository repository, ResumoMapper mapper) {
+    public ResumoServiceImpl(ResumoRepository repository, ResumoMapper mapper, AtividadeService atividades) {
         this.repository = repository;
         this.mapper = mapper;
+        this.atividades = atividades;
     }
     @Override
+    @Transactional // salva o resumo e o "commit" juntos, ou nenhum
     public ResumoResponse create(ResumoRequest request, User user){
         Resumo resumo = mapper.toEntity(request);
         resumo.setUser(user);
         resumo.setDataDeCriacao(LocalDate.now());
-        return mapper.toResumoResponse(repository.save(resumo));
-
+        Resumo salvo = repository.save(resumo);
+        atividades.registrar(user, TipoAtividade.RESUMO_CRIADO);
+        return mapper.toResumoResponse(salvo);
     }
     @Override
     public List<ResumoResponse> listAll(User user){
