@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Date;
 
 @Entity
@@ -31,6 +32,10 @@ public class Resumo {
     private LocalDate dataDeCriacao;
     private Integer intervaloEmDias;
     private Integer totalDeRevisoes;
+
+    // apagar o resumo apaga as revisões dele
+    @OneToMany(mappedBy = "resumo", cascade = CascadeType.REMOVE)
+    private List<Revisao> revisoes;
 
 
 

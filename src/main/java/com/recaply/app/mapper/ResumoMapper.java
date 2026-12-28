@@ -11,6 +11,7 @@ public interface ResumoMapper {
     @Mapping(target = "resumoId", ignore = true)
     @Mapping(target = "dataDeCriacao" , ignore = true)
     @Mapping(target = "user", ignore = true)
+    @Mapping(target = "revisoes", ignore = true)
     Resumo toEntity(ResumoRequest request);
 
     @Mapping(target = "resumo_id", source= "resumoId")
