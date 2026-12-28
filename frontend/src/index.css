@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Die Grotesk", Inter, system-ui, sans-serif;
+  --color-tinta: #0d0d0d;
+  --color-suave: #615d59;
+  --color-azul: #0075de;
+  --color-ambar: #ffb110;
+  --color-perigo: #b91c1c;
+  --color-pedra: #dfdcd9;
+  --color-nevoa: #efeeec;
+  --color-papel: #f9f9f8;
+}
+
+@layer base {
+  body { color: var(--color-tinta); line-height: 1.43; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.5; }
+  :focus-visible { outline: 2px solid var(--color-azul); outline-offset: 2px; }
+  input::placeholder, textarea::placeholder { color: #6f6b67; }
+}
+
+@utility btn {
+  @apply inline-flex h-11 items-center justify-center rounded-full px-5 font-medium;
+}
+@utility btn-pri {
+  @apply btn bg-black text-white enabled:hover:bg-[#404040];
+}
+@utility btn-sec {
+  @apply btn bg-pedra text-black enabled:hover:bg-[#d3cfcb];
+}
+@utility campo {
+  @apply w-full rounded border border-[#dddddd] bg-white px-3 py-2.5 font-normal;
+}
