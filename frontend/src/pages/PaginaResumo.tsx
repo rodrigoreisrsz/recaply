@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, mensagem, type Resumo, type ResumoDados, type Revisao } from '../api'
 import FormResumo from '../components/FormResumo'
+import Modal from '../components/Modal'
 import { diasAte, hoje, lerData, pendente, porExtenso, somarDias } from '../datas'
 
 export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () => void }) {
@@ -12,6 +13,7 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
   const [erro, setErro] = useState('')
   const [editando, setEditando] = useState(false)
   const [ocupado, setOcupado] = useState(false)
+  const [confirmando, setConfirmando] = useState<'apagar' | 'desfazer' | null>(null)
 
   // a API não tem GET /resumos/{id}: o resumo vem da lista, que também monta a barra lateral
   const carregar = useCallback(async () => {
@@ -49,17 +51,24 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
   const ajustar = (r: Resumo, mudanca: Partial<ResumoDados>) =>
     executar(() => api.atualizarResumo(id, { ...dados(r), ...mudanca }))
 
-  function apagar(r: Resumo) {
-    if (!window.confirm(`Apagar "${r.titulo}" e todas as revisões dele? Não dá para desfazer.`)) return
+  async function apagar() {
     setOcupado(true)
-    api.apagarResumo(id).then(
-      () => navigate('/'),
-      (e) => {
-        setErro(mensagem(e))
-        setOcupado(false)
-      },
-    )
+    try {
+      await api.apagarResumo(id)
+      navigate('/')
+    } catch (e) {
+      setConfirmando(null)
+      setErro(mensagem(e))
+      setOcupado(false)
+    }
   }
+
+  async function desfazer(revisaoId: number) {
+    await executar(() => api.apagarRevisao(revisaoId))
+    setConfirmando(null)
+  }
+
+  const ultimaRevisao = revisoes.at(-1)
 
   return (
     <div className="flex min-h-screen flex-wrap bg-white leading-normal">
@@ -67,7 +76,8 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
 
       <main className="min-w-0 flex-[999_1_520px] px-[clamp(20px,5vw,72px)] pt-14 pb-20">
         <article className="mx-auto flex max-w-[680px] flex-col gap-5">
-          {erro && <p role="alert" className="text-perigo">{erro}</p>}
+          {/* falha ao abrir a página fica no lugar do conteúdo; falha de uma ação abre um modal */}
+          {erro && !resumos && <p role="alert" className="text-perigo">{erro}</p>}
           {!resumos && !erro && <p className="text-suave">Carregando…</p>}
           {resumos && !resumo && (
             <p className="text-suave">Resumo não encontrado. <Link to="/" className="underline">Voltar à biblioteca</Link></p>
@@ -106,7 +116,7 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
               <p className="break-words whitespace-pre-wrap">{resumo.conteudo}</p>
               <div className="mt-6 flex gap-3">
                 <button className="btn-sec !h-10" onClick={() => setEditando(true)}>Editar</button>
-                <button className="h-10 px-3 font-medium text-perigo hover:underline" disabled={ocupado} onClick={() => apagar(resumo)}>
+                <button className="h-10 px-3 font-medium text-perigo hover:underline" disabled={ocupado} onClick={() => setConfirmando('apagar')}>
                   Apagar resumo
                 </button>
               </div>
@@ -119,8 +129,24 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
         <aside aria-label="Revisões" className="max-w-full flex-[1_0_320px] p-6">
           <Sequencia resumo={resumo} revisoes={revisoes} ocupado={ocupado} abrir={!!estado?.revisar}
             registrar={(anotacao) => executar(() => api.criarRevisao(id, anotacao))}
-            desfazer={(revisaoId) => executar(() => api.apagarRevisao(revisaoId))} />
+            pedirDesfazer={() => setConfirmando('desfazer')} />
         </aside>
+      )}
+
+      {resumo && confirmando === 'apagar' && (
+        <Modal titulo="Apagar resumo?" ocupado={ocupado} fechar={() => setConfirmando(null)}
+          confirmar={{ rotulo: 'Apagar resumo', acao: () => void apagar(), perigo: true }}>
+          “{resumo.titulo}” e todas as revisões dele serão apagados. Não dá para desfazer.
+        </Modal>
+      )}
+      {confirmando === 'desfazer' && ultimaRevisao && (
+        <Modal titulo="Desfazer revisão?" ocupado={ocupado} fechar={() => setConfirmando(null)}
+          confirmar={{ rotulo: 'Desfazer revisão', acao: () => void desfazer(ultimaRevisao.revisao_id), perigo: true }}>
+          A revisão de hoje e a anotação dela serão apagadas.
+        </Modal>
+      )}
+      {erro && resumos && (
+        <Modal titulo="Não deu certo" fechar={() => setErro('')}>{erro}</Modal>
       )}
     </div>
   )
@@ -191,13 +217,13 @@ function titulo(r: Resumo): string {
   return dias === 0 ? 'Revisar hoje' : `Próxima em ${porExtenso(data)}`
 }
 
-function Sequencia({ resumo, revisoes, ocupado, abrir, registrar, desfazer }: {
+function Sequencia({ resumo, revisoes, ocupado, abrir, registrar, pedirDesfazer }: {
   resumo: Resumo
   revisoes: Revisao[]
   ocupado: boolean
   abrir: boolean
   registrar: (anotacao: string) => Promise<boolean>
-  desfazer: (revisaoId: number) => Promise<boolean>
+  pedirDesfazer: () => void
 }) {
   const [escrevendo, setEscrevendo] = useState(abrir)
   const [anotacao, setAnotacao] = useState('')
@@ -251,7 +277,7 @@ function Sequencia({ resumo, revisoes, ocupado, abrir, registrar, desfazer }: {
         </form>
       )}
       {deHoje && (
-        <button className="btn-sec" disabled={ocupado} onClick={() => void desfazer(deHoje.revisao_id)}>Desfazer revisão</button>
+        <button className="btn-sec" disabled={ocupado} onClick={pedirDesfazer}>Desfazer revisão</button>
       )}
     </section>
   )

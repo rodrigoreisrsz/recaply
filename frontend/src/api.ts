@@ -20,6 +20,21 @@ export interface Revisao {
   anotacao: string
 }
 
+export interface DiaContribuicao {
+  data: string
+  total: number
+  resumos: number
+  revisoes: number
+}
+
+export interface Contribuicoes {
+  inicio: string
+  fim: string
+  total: number
+  /** só os dias em que houve atividade */
+  dias: DiaContribuicao[]
+}
+
 export interface Sessao {
   user_id: number
   name: string
@@ -109,6 +124,8 @@ export const api = {
     chamar<Sessao>('/login', 'POST', { email, password }, true),
   cadastrar: (name: string, email: string, password: string) =>
     chamar<unknown>('/register', 'POST', { name, email, password }, true),
+
+  contribuicoes: () => chamar<Contribuicoes>('/contribuicoes'),
 
   listarResumos: (busca = '') =>
     chamar<Resumo[]>(`/resumos${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`),

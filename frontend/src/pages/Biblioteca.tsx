@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, mensagem, type Resumo } from '../api'
+import Contribuicoes from '../components/Contribuicoes'
 import FormResumo from '../components/FormResumo'
 import { lerData, pendente, porExtenso, quando } from '../datas'
 
@@ -109,6 +110,8 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
             {erro} <button className="font-semibold underline" onClick={() => void carregar()}>Tentar de novo</button>
           </p>
         )}
+
+        {todos && <Contribuicoes versao={todos} />}
 
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-1">
