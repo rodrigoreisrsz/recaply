@@ -27,8 +27,8 @@ public class ResumoController {
     }
     @GetMapping()
     //@ResponseStatus(HttpStatus.ACCEPTED)
-    public List<ResumoResponse> findAll(@AuthenticationPrincipal User user){
-        return service.listAll(user);
+    public List<ResumoResponse> findAll(@RequestParam(required = false) String busca, @AuthenticationPrincipal User user){
+        return service.listAll(user, busca);
     }
 
     @PutMapping("/{id}")

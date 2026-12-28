@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ResumoService {
     ResumoResponse create(ResumoRequest request, User user);
-    List<ResumoResponse> listAll(User user);
+    List<ResumoResponse> listAll(User user, String busca);
     void delete(Integer id, User user);
     ResumoResponse update(Integer id, ResumoRequest request, User user);
 

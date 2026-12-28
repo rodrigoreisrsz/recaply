@@ -11,7 +11,9 @@ import com.recaply.app.repository.ResumoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Normalizer;
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Comparator;
 import java.util.List;
 
@@ -37,9 +39,13 @@ public class ResumoServiceImpl implements ResumoService{
         return mapper.toResumoResponse(salvo);
     }
     @Override
-    public List<ResumoResponse> listAll(User user){
+    public List<ResumoResponse> listAll(User user, String busca){
+        String termo = normalizar(busca);
         return repository.findByUserUserId(user.getUserId())
                 .stream()
+                // sem busca, o termo é "" e todo texto contém ""
+                .filter(r -> normalizar(r.getTitulo()).contains(termo)
+                        || normalizar(r.getConteudo()).contains(termo))
                 .map(mapper::toResumoResponse)
                 // quem vence primeiro aparece no topo; concluídos vão para o fim
                 .sorted(Comparator.comparing(ResumoResponse::proximaRevisao,
@@ -60,6 +66,16 @@ public class ResumoServiceImpl implements ResumoService{
         resumo.setIntervaloEmDias(request.intervaloEmDias());
         resumo.setTotalDeRevisoes(request.totalDeRevisoes());
         return mapper.toResumoResponse(repository.save(resumo));
+    }
+
+    // "  Básico " vira "basico": a busca ignora acento, maiúscula e espaço nas pontas
+    private String normalizar(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        return Normalizer.normalize(texto.strip(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
     }
 
     private Resumo getResumoDoUsuario(Integer id, User user) {
