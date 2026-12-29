@@ -11,12 +11,26 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       NOTIFICACAO_CRON: ${NOTIFICACAO_CRON:-0 0 8 * * *}
+      RAG_URL: http://rag:3001   # nome do serviço abaixo
       TZ: America/Sao_Paulo   # sem isto o container usa UTC e o "hoje" vira às 21h
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/app_db
       SPRING_DATASOURCE_USERNAME: app_user
       SPRING_DATASOURCE_PASSWORD: zapiando
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env}
+
+  rag:
+    build: ./rag
+    container_name: rag_recaply
+    env_file: ./rag/.env        # GROQ_API_KEY
+    environment:
+      RAG_HOST: 0.0.0.0         # só a rede interna do compose: nenhuma porta é publicada
+      RAG_PORT: 3001
+    volumes:
+      - ./rag/docs:/app/docs
+      - rag_indice:/app/vector_db
+      - rag_modelos:/app/.models
+    restart: unless-stopped
 
   db:
     image: postgres:16
@@ -37,3 +51,5 @@ services:
 
 volumes:
   db_data:
+  rag_indice:
+  rag_modelos:

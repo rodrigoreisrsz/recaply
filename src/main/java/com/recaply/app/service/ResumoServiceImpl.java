@@ -7,7 +7,9 @@ import com.recaply.app.entity.TipoAtividade;
 import com.recaply.app.entity.User;
 import com.recaply.app.exception.NotFoundException;
 import com.recaply.app.mapper.ResumoMapper;
+import com.recaply.app.rag.ResumoAlterado;
 import com.recaply.app.repository.ResumoRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +25,14 @@ public class ResumoServiceImpl implements ResumoService{
     private final ResumoMapper mapper;
     private final AtividadeService atividades;
 
-    public ResumoServiceImpl(ResumoRepository repository, ResumoMapper mapper, AtividadeService atividades) {
+    private final ApplicationEventPublisher eventos;
+
+    public ResumoServiceImpl(ResumoRepository repository, ResumoMapper mapper, AtividadeService atividades,
+                             ApplicationEventPublisher eventos) {
         this.repository = repository;
         this.mapper = mapper;
         this.atividades = atividades;
+        this.eventos = eventos;
     }
     @Override
     @Transactional // salva o resumo e o "commit" juntos, ou nenhum
@@ -36,6 +42,7 @@ public class ResumoServiceImpl implements ResumoService{
         resumo.setDataDeCriacao(LocalDate.now());
         Resumo salvo = repository.save(resumo);
         atividades.registrar(user, TipoAtividade.RESUMO_CRIADO);
+        eventos.publishEvent(new ResumoAlterado(user.getUserId(), salvo.getResumoId()));
         return mapper.toResumoResponse(salvo);
     }
     @Override
@@ -56,6 +63,7 @@ public class ResumoServiceImpl implements ResumoService{
     @Override
     public void delete(Integer id, User user) {
         repository.delete(getResumoDoUsuario(id, user));
+        eventos.publishEvent(new ResumoAlterado(user.getUserId(), id));
     }
 
     @Override
@@ -65,7 +73,9 @@ public class ResumoServiceImpl implements ResumoService{
         resumo.setConteudo(request.conteudo());
         resumo.setIntervaloEmDias(request.intervaloEmDias());
         resumo.setTotalDeRevisoes(request.totalDeRevisoes());
-        return mapper.toResumoResponse(repository.save(resumo));
+        ResumoResponse resposta = mapper.toResumoResponse(repository.save(resumo));
+        eventos.publishEvent(new ResumoAlterado(user.getUserId(), id));
+        return resposta;
     }
 
     // "  Básico " vira "basico": a busca ignora acento, maiúscula e espaço nas pontas
