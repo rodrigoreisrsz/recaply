@@ -3,7 +3,8 @@ import { api, mensagem, type Contribuicoes as Dados, type DiaContribuicao } from
 import { lerData, porExtenso, somarDias } from '../datas'
 
 // um só matiz, do claro ao escuro: quanto mais atividade no dia, mais escuro
-const TONS = ['bg-nevoa', 'bg-[#b7d5f6]', 'bg-[#6da7e8]', 'bg-[#256abf]', 'bg-[#0d3d75]']
+// no tema escuro a escala se inverte: mais atividade, mais claro
+const TONS = ['bg-nevoa', 'bg-[#b7d5f6] dark:bg-[#0d3d75]', 'bg-[#6da7e8] dark:bg-[#256abf]', 'bg-[#256abf] dark:bg-[#6da7e8]', 'bg-[#0d3d75] dark:bg-[#b7d5f6]']
 const nivel = (total: number) => Math.min(total, TONS.length - 1)
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`

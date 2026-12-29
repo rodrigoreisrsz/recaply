@@ -4,6 +4,7 @@ import { SESSAO_EXPIRADA, apagarSessao, guardarSessao, lerSessao, type Sessao } 
 import Biblioteca from './pages/Biblioteca'
 import Login from './pages/Login'
 import PaginaResumo from './pages/PaginaResumo'
+import PaginaRevisao from './pages/PaginaRevisao'
 
 export default function App() {
   const [sessao, setSessao] = useState(lerSessao)
@@ -44,9 +45,15 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Biblioteca aoSair={sair} />} />
       <Route path="/resumos/:id" element={<RotaResumo aoSair={sair} />} />
+      <Route path="/resumos/:id/revisar" element={<RotaRevisao />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
+}
+
+function RotaRevisao() {
+  const { id } = useParams()
+  return <PaginaRevisao key={id} id={Number(id)} />
 }
 
 // a key zera o estado da página ao trocar de resumo pela barra lateral

@@ -70,7 +70,7 @@ export default function Login({ aoEntrar, expirou }: { aoEntrar: (s: Sessao) => 
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#cfe6fb]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#cfe6fb] dark:bg-[#0f1c2b]">
       <Mesa />
       <main className="relative grid flex-1 place-items-center px-4 py-8">
         <div className="flex w-full max-w-[440px] flex-col gap-6 rounded-xl border border-black/10 bg-white p-[clamp(24px,4vw,40px)] shadow-[0_18px_60px_#00000012,0_6px_15px_#00000008]">
@@ -84,7 +84,7 @@ export default function Login({ aoEntrar, expirou }: { aoEntrar: (s: Sessao) => 
             <Entrada rotulo="Senha" type={verSenha ? 'text' : 'password'} autoComplete={cadastro ? 'new-password' : 'current-password'}
               dica={cadastro ? 'Use pelo menos 6 caracteres.' : undefined} {...campo('password')}>
               <button type="button" onClick={() => setVerSenha(!verSenha)} aria-label={verSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                className="absolute top-0.5 right-0.5 h-11 rounded-md px-3 text-[15px] font-medium text-suave hover:bg-[#f2f1ef]">
+                className="absolute top-0.5 right-0.5 h-11 rounded-md px-3 text-[15px] font-medium text-suave hover:bg-nevoa">
                 {verSenha ? 'Ocultar' : 'Mostrar'}
               </button>
             </Entrada>
@@ -114,7 +114,7 @@ function Entrada({ rotulo, erro, dica, children, ...input }: EntradaProps) {
       <label htmlFor={id} className="font-medium">{rotulo}</label>
       <div className="relative">
         <input id={id} {...input} aria-invalid={!!erro} aria-describedby={`${id}-nota`}
-          className={`h-12 w-full rounded-lg border bg-white px-3.5 ${children ? 'pr-24' : ''} ${erro ? 'border-red-600' : 'border-[#cfcac5]'}`} />
+          className={`h-12 w-full rounded-lg border bg-white px-3.5 ${children ? 'pr-24' : ''} ${erro ? 'border-red-600' : 'border-linha'}`} />
         {children}
       </div>
       <span id={`${id}-nota`} className={`text-sm ${erro ? 'text-perigo' : 'text-suave'}`}>{erro || dica}</span>
@@ -134,7 +134,7 @@ const FOLHAS = [
 /** Ilustração de fundo: folhas sobre a mesa */
 function Mesa() {
   return (
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 size-full">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 size-full dark:brightness-[0.35]">
       <path d="M290 210C420 210 460 330 560 380M250 660C400 660 450 560 560 520M1150 190C1020 190 980 320 880 370M1190 640C1050 640 990 560 880 520M250 210C130 330 130 540 220 650M1180 200C1330 330 1330 520 1220 640"
         fill="none" stroke="#0d0d0d" strokeWidth="2" />
       {FOLHAS.map(([pos, a, b, cor, bloco]) => (

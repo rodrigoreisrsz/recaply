@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, mensagem, type Resumo, type ResumoDados, type Revisao } from '../api'
+import Configuracoes from '../components/Configuracoes'
 import FormResumo from '../components/FormResumo'
 import Modal from '../components/Modal'
 import { diasAte, hoje, lerData, pendente, porExtenso, somarDias } from '../datas'
 
 export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () => void }) {
-  const estado = useLocation().state as { revisar?: boolean } | null
   const navigate = useNavigate()
   const [resumos, setResumos] = useState<Resumo[] | null>(null)
   const [revisoes, setRevisoes] = useState<Revisao[]>([])
@@ -114,7 +114,7 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
                 </dd>
               </dl>
               <p className="break-words whitespace-pre-wrap">{resumo.conteudo}</p>
-              <div className="mt-6 flex gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button className="btn-sec !h-10" onClick={() => setEditando(true)}>Editar</button>
                 <button className="h-10 px-3 font-medium text-perigo hover:underline" disabled={ocupado} onClick={() => setConfirmando('apagar')}>
                   Apagar resumo
@@ -127,8 +127,7 @@ export default function PaginaResumo({ id, aoSair }: { id: number; aoSair: () =>
 
       {resumo && (
         <aside aria-label="Revisões" className="max-w-full flex-[1_0_320px] p-6">
-          <Sequencia resumo={resumo} revisoes={revisoes} ocupado={ocupado} abrir={!!estado?.revisar}
-            registrar={(anotacao) => executar(() => api.criarRevisao(id, anotacao))}
+          <Sequencia resumo={resumo} revisoes={revisoes} ocupado={ocupado}
             pedirDesfazer={() => setConfirmando('desfazer')} />
         </aside>
       )}
@@ -217,30 +216,17 @@ function titulo(r: Resumo): string {
   return dias === 0 ? 'Revisar hoje' : `Próxima em ${porExtenso(data)}`
 }
 
-function Sequencia({ resumo, revisoes, ocupado, abrir, registrar, pedirDesfazer }: {
+function Sequencia({ resumo, revisoes, ocupado, pedirDesfazer }: {
   resumo: Resumo
   revisoes: Revisao[]
   ocupado: boolean
-  abrir: boolean
-  registrar: (anotacao: string) => Promise<boolean>
   pedirDesfazer: () => void
 }) {
-  const [escrevendo, setEscrevendo] = useState(abrir)
-  const [anotacao, setAnotacao] = useState('')
   const lista = etapas(resumo, revisoes)
   const ultima = revisoes.at(-1)
   // só oferece desfazer o que foi registrado hoje, para não apagar histórico por engano
   const deHoje = ultima && diasAte(lerData(ultima.dataRevisao)) === 0 ? ultima : null
   const pode = resumo.situacao !== 'CONCLUIDA'
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault()
-    if (!anotacao.trim()) return
-    if (await registrar(anotacao.trim())) {
-      setEscrevendo(false)
-      setAnotacao('')
-    }
-  }
 
   return (
     <section className="flex flex-col gap-[18px] rounded-xl border border-black/10 p-6">
@@ -263,19 +249,7 @@ function Sequencia({ resumo, revisoes, ocupado, abrir, registrar, pedirDesfazer 
         ))}
       </ol>
 
-      {pode && !escrevendo && (
-        <button className="btn-pri" onClick={() => setEscrevendo(true)}>Revisar agora</button>
-      )}
-      {pode && escrevendo && (
-        <form onSubmit={enviar} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 font-medium">
-            O que você lembrou?
-            <textarea className="campo resize-y" rows={4} maxLength={600} required autoFocus value={anotacao} onChange={(e) => setAnotacao(e.target.value)} />
-          </label>
-          <button type="submit" className="btn-pri" disabled={ocupado || !anotacao.trim()}>Registrar revisão</button>
-          <button type="button" className="btn-sec" onClick={() => setEscrevendo(false)}>Cancelar</button>
-        </form>
-      )}
+      {pode && <Link to={`/resumos/${resumo.resumo_id}/revisar`} className="btn-pri">Revisar agora</Link>}
       {deHoje && (
         <button className="btn-sec" disabled={ocupado} onClick={pedirDesfazer}>Desfazer revisão</button>
       )}
@@ -292,7 +266,7 @@ function BarraLateral({ resumos, atual, aoSair }: { resumos: Resumo[]; atual: nu
         : r.situacao === 'CONCLUIDA' ? 'bg-[#8f8a85]' : 'bg-azul'
 
   return (
-    <nav aria-label="Resumos" className="flex max-w-full flex-[1_0_248px] flex-col gap-[18px] border-r border-[#f3f3f3] bg-papel px-3 py-5 text-[15px]">
+    <nav aria-label="Resumos" className="flex max-w-full flex-[1_0_248px] flex-col gap-[18px] border-r border-linha-suave bg-papel px-3 py-5 text-[15px]">
       <Link to="/" className="px-2 text-lg font-bold tracking-[-0.25px]">Recaply</Link>
       <div className="flex flex-col gap-0.5">
         <Link to="/" state={{ buscar: true }} className={item}>
@@ -303,13 +277,13 @@ function BarraLateral({ resumos, atual, aoSair }: { resumos: Resumo[]; atual: nu
           Buscar
         </Link>
         {/* a lista vem ordenada por urgência, então o primeiro pendente é o mais atrasado */}
-        <Link to={fila[0] ? `/resumos/${fila[0].resumo_id}` : '/'} state={{ revisar: !!fila[0] }} className={item}>
+        <Link to={fila[0] ? `/resumos/${fila[0].resumo_id}/revisar` : '/'} className={item}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <rect x="4" y="5" width="16" height="15" rx="2" />
             <path d="M4 10h16M9 3v4M15 3v4" />
           </svg>
           <span className="flex-1">Revisar hoje</span>
-          <span className="h-[22px] min-w-[22px] rounded-full bg-ambar text-center text-[13px] leading-[22px] font-semibold text-black">{fila.length}</span>
+          <span className="h-[22px] min-w-[22px] rounded-full bg-ambar text-center text-[13px] leading-[22px] font-semibold text-[#000]">{fila.length}</span>
         </Link>
       </div>
       <div className="flex flex-col gap-0.5">
@@ -323,6 +297,7 @@ function BarraLateral({ resumos, atual, aoSair }: { resumos: Resumo[]; atual: nu
         ))}
       </div>
       <Link to="/" state={{ novo: true }} className="btn-sec mt-auto !h-9">Novo resumo</Link>
+      <Configuracoes className="font-medium text-suave hover:text-tinta" />
       <button className="font-medium text-suave hover:text-tinta" onClick={aoSair}>Sair</button>
     </nav>
   )
