@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, mensagem, type Resumo } from '../api'
+import Configuracoes from '../components/Configuracoes'
 import Contribuicoes from '../components/Contribuicoes'
 import FormResumo from '../components/FormResumo'
 import { lerData, pendente, porExtenso, quando } from '../datas'
@@ -14,8 +15,8 @@ const ABAS = [
 type Aba = (typeof ABAS)[number][0]
 
 const CHIP: Record<Resumo['situacao'], string> = {
-  ATRASADA: 'bg-[#fde8e6] text-[#a11717]',
-  PARA_HOJE: 'bg-[#ffe9bd] text-[#5c3d00]',
+  ATRASADA: 'bg-[#fde8e6] text-[#a11717] dark:bg-[#4a1d1d] dark:text-[#fca5a5]',
+  PARA_HOJE: 'bg-[#ffe9bd] text-[#5c3d00] dark:bg-[#453410] dark:text-[#ffd98a]',
   AGENDADA: '-ml-2.5 text-tinta',
   CONCLUIDA: '-ml-2.5 text-suave',
 }
@@ -71,7 +72,7 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
     <div className="min-h-screen bg-white">
       <header className="mx-auto flex max-w-[1252px] flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5">
         <span className="text-lg font-bold tracking-[-0.25px]">Recaply</span>
-        <label className="mx-auto flex h-11 max-w-[520px] flex-[1_1_260px] items-center gap-2.5 rounded-lg border border-[#dddddd] px-3.5 text-suave">
+        <label className="mx-auto flex h-11 max-w-[520px] flex-[1_1_260px] items-center gap-2.5 rounded-lg border border-linha px-3.5 text-suave">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-4-4" />
@@ -81,6 +82,7 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
             className="min-w-0 flex-1 bg-transparent text-tinta outline-offset-8" />
         </label>
         <button className="btn-pri" onClick={() => setNovo(true)}>Novo resumo</button>
+        <Configuracoes className="h-11 px-1 font-medium text-suave hover:text-tinta" />
         <button className="h-11 px-1 font-medium text-suave hover:text-tinta" onClick={aoSair}>Sair</button>
       </header>
 
@@ -128,7 +130,7 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] border-separate border-spacing-0 text-[15px]">
               <thead>
-                <tr className="text-left text-sm text-suave *:border-b *:border-[#e6e4e1] *:px-3 *:py-2.5 *:font-medium">
+                <tr className="text-left text-sm text-suave *:border-b *:border-linha *:px-3 *:py-2.5 *:font-medium">
                   <th scope="col" className="w-[38%]">Resumo</th>
                   <th scope="col" className="w-[15%]">Criado em</th>
                   <th scope="col" className="w-[17%]">Revisões</th>
@@ -138,7 +140,7 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
               </thead>
               <tbody>
                 {lista.slice(0, limite).map((r) => (
-                  <tr key={r.resumo_id} className="hover:bg-papel *:border-b *:border-[#f3f3f3] *:px-3 *:py-2.5 last:*:border-b-0">
+                  <tr key={r.resumo_id} className="hover:bg-papel *:border-b *:border-linha-suave *:px-3 *:py-2.5 last:*:border-b-0">
                     <th scope="row" className="h-9 text-left font-semibold">
                       <Link to={`/resumos/${r.resumo_id}`} className="hover:text-azul">{r.titulo}</Link>
                     </th>
@@ -160,8 +162,8 @@ export default function Biblioteca({ aoSair }: { aoSair: () => void }) {
                     <td className="!py-1.5 text-right">
                       {r.situacao !== 'CONCLUIDA' && (
                         <button aria-label={`Revisar ${r.titulo}`}
-                          onClick={() => navigate(`/resumos/${r.resumo_id}`, { state: { revisar: true } })}
-                          className={`h-9 rounded-full px-4 font-medium ${pendente(r) ? 'bg-black text-white hover:bg-[#404040]' : 'bg-nevoa hover:bg-pedra'}`}>
+                          onClick={() => navigate(`/resumos/${r.resumo_id}/revisar`)}
+                          className={`h-9 rounded-full px-4 font-medium ${pendente(r) ? 'bg-black text-white hover:bg-forte-hover' : 'bg-nevoa hover:bg-pedra'}`}>
                           Revisar
                         </button>
                       )}

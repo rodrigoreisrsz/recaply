@@ -20,6 +20,12 @@ export interface Revisao {
   anotacao: string
 }
 
+export interface Avaliacao {
+  resultado: 'CORRETA' | 'PARCIAL' | 'INCORRETA'
+  comentario: string
+  fontes: string[]
+}
+
 export interface DiaContribuicao {
   data: string
   total: number
@@ -137,6 +143,11 @@ export const api = {
   criarRevisao: (resumoId: number, anotacao: string) =>
     chamar<Revisao>('/revisoes/create', 'POST', { resumoId, anotacao }),
   apagarRevisao: (id: number) => chamar<null>(`/revisoes/${id}`, 'DELETE'),
+
+  gerarQuestionario: (resumoId: number) =>
+    chamar<{ perguntas: string[] }>('/questionarios', 'POST', { resumoId }),
+  avaliarResposta: (resumoId: number, pergunta: string, resposta: string) =>
+    chamar<Avaliacao>('/questionarios/avaliar', 'POST', { resumoId, pergunta, resposta }),
 }
 
 export const mensagem = (e: unknown) => (e instanceof Error ? e.message : 'Algo deu errado.')
